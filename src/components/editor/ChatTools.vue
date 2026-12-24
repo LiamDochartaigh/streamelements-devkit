@@ -14,10 +14,10 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <UiButton class="col-span-2" @click="emit('send', [GenerateRandomMessage()])">Random message</UiButton>
-                <UiButton @click="sendIfAny(GenerateDeleteMessageEvent())">Delete one</UiButton>
-                <UiButton @click="sendIfAny(GenerateBanEvent())">Ban someone</UiButton>
+                <UiButton @click="sendIfAny(GenerateDeleteMessageEvent())">Delete a message</UiButton>
+                <UiButton @click="sendIfAny(GenerateBanEvent())">Ban a viewer</UiButton>
             </div>
-            <p v-if="nothingSent" role="status" class="text-[13px] text-muted">Nobody has chatted yet, so there is nothing to remove.</p>
+            <p v-if="nothingSent" role="status" class="text-[13px] text-muted">Nobody has chatted yet, so there is nobody to ban and nothing to delete.</p>
         </div>
 
         <UiSection title="Sent by" open>
