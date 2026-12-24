@@ -50,7 +50,11 @@ try {
   page.on('console', message => { if (message.type() === 'error') problems.push(message.text()) })
 
   let shots = 0
-  const shoot = name => page.screenshot({ path: `screenshots/${++shots}-${name}.png` })
+  const shoot = async (name) => {
+    // Long enough for colours to finish fading after a change of theme.
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: `screenshots/${++shots}-${name}.png` })
+  }
   const theme = value => page.emulateMedia({ colorScheme: value })
   await theme('light')
 
@@ -127,7 +131,16 @@ try {
   await page.getByPlaceholder('Search emotes').fill('kappa')
   await page.waitForTimeout(1000)
   await shoot('emotes-light')
-  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Kappa', exact: true }).click()
+  await page.getByRole('button', { name: /^Badge 1: / }).click()
+  await page.getByPlaceholder('Search badges').fill('moderator')
+  await page.getByRole('button', { name: 'Moderator', exact: true }).click()
+  await press('Send')
+  const kappa = (await events()).at(-1).event
+  assert.equal(kappa.data.text, 'Kappa')
+  assert.deepEqual(kappa.data.emotes.map(({ name, start, end }) => [name, start, end]), [['Kappa', 0, 4]])
+  assert.equal(kappa.data.badges[0].type, 'moderator')
+  assert.equal(kappa.data.tags.mod, '1')
   const composer = page.getByRole('textbox', { name: 'Chat message' })
   await composer.click()
   await page.keyboard.type('!hello <b> & you')
@@ -147,9 +160,24 @@ try {
   await shoot('fonts-light')
   await page.keyboard.press('Escape')
 
+  // The same widget in OBS hears the button too.
+  const obs = await page.context().newPage()
+  await obs.goto(`http://localhost:5199/preview-widget?name=${WIDGET}`)
+  await obs.waitForFunction(() => document.querySelector('iframe')?.contentWindow.seen?.ready)
   await press('Buttons')
   await press('Press me')
+  await obs.waitForFunction(() => document.querySelector('iframe').contentWindow.seen.events.some(e => e.listener === 'event:test'))
+  await obs.close()
   await until('the button arrives', w => w.seen.events.some(e => e.listener === 'event:test' && e.event.value === 'pressed'))
+
+  await press('Simulate chat')
+  await until('the widget restarts for the simulation', w => w.seen?.ready && w.seen.events.every(e => e.listener !== 'event:test'))
+  for (let i = 0; i < 40 && !(await events()).some(e => e.listener.endsWith('-latest')); i++) await page.waitForTimeout(1000)
+  assert.ok((await events()).some(e => e.listener.endsWith('-latest')), 'the simulation sends events')
+  const soFar = (await events()).length
+  await page.waitForTimeout(4000)
+  assert.ok((await events()).length > soFar, 'the simulation carries on after an event')
+  await press('Stop simulation')
 
   await page.getByLabel('Title').fill('Changed')
   await until('the widget restarts with the new title', w => w.document.querySelector('#title')?.textContent === 'Changed')
@@ -159,6 +187,13 @@ try {
 
   // Behind the widget there must be nothing at all, or OBS would show it.
   await theme('dark')
+  await page.setViewportSize({ width: 1600, height: 1000 })
+  await page.getByLabel('Widget', { exact: true }).selectOption('Free-Chat-Widget')
+  await page.waitForTimeout(3000)
+  for (let i = 0; i < 8; i++) await press('Random message')
+  await page.waitForTimeout(2000)
+  await shoot('chat-widget-dark')
+
   await page.goto(`http://localhost:5199/preview-widget?name=${WIDGET}`)
   await until('the preview page loads the widget', w => w.seen?.ready)
   const behind = await page.evaluate(() => [document.documentElement, document.body, document.querySelector('iframe')].map(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).colorScheme]))

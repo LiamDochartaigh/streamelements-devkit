@@ -30,6 +30,15 @@ pnpm dev
 
 Restart the dev server after adding a widget folder.
 
+The editor has the widget's fields on the left and test tools on the right:
+
+- **Chat**: messages with emotes, badges and roles, plus deleted messages and bans.
+- **Events**: follows, subs, resubs, gifts, cheers, tips and raids.
+- **Points**: channel point rewards, with or without a message.
+- **Session**: goals, latest names and totals.
+
+**Copy OBS URL** gives an address to add as a browser source. It only works while the dev server runs.
+
 The editor's test events change the session data too, so goals and "latest" labels move as they would on stream. Widgets open in several places, such as the editor and OBS, share `SE_API.store` changes and button presses.
 
 ## Tests
