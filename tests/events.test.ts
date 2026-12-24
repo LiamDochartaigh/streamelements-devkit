@@ -57,7 +57,7 @@ describe('test events', () => {
 describe('test messages', () => {
   it('keeps the message, its tags and its ids in step', () => {
     vi.useFakeTimers({ now: 5000 })
-    const { data } = GenerateMessageEvent({ name: 'ann', text: 'hi', renderedText: 'hi', displayColor: '#123456' }).event
+    const { data } = GenerateMessageEvent({ name: 'ann', renderedText: 'hi', displayColor: '#123456' }).event
     vi.useRealTimers()
     expect(data).toMatchObject({ nick: 'ann', displayName: 'Ann', text: 'hi', time: 5000, badges: [] })
     expect(data.tags).toMatchObject({ id: data.msgId, 'user-id': data.userId, color: '#123456', badges: '', mod: '0', 'tmi-sent-ts': '5000' })
@@ -69,14 +69,27 @@ describe('test messages', () => {
     expect(data.tags).toMatchObject({ badges: 'moderator/1', mod: '1' })
   })
 
+  it('lists each emote once in the tag, and only those from Twitch', () => {
+    const kappa = '<img src="https://static-cdn.jtvnw.net/emoticons/v2/25/default/dark/1.0" title="Kappa">'
+    const { data } = GenerateMessageEvent({ renderedText: `${kappa} ${kappa} <img src="https://cdn.7tv.app/emote/01AB/1x.webp" title="EZ">` }).event
+    expect(data.text).toBe('Kappa Kappa EZ')
+    expect(data.tags.emotes).toBe('25:0-4,6-10')
+    expect(data.emotes.map(({ type }) => type)).toEqual(['twitch', 'twitch', '7tv'])
+  })
+
+  it('puts a broadcaster in their own channel, even with a random name', () => {
+    const { data } = GenerateMessageEvent({ renderedText: 'x', asBroadcaster: true }).event
+    expect(data.channel).toBe(data.nick)
+  })
+
   it('gives the same name the same user id', () => {
-    const id = () => GenerateMessageEvent({ name: 'Bo', text: 'x', renderedText: 'x' }).event.data.userId
+    const id = () => GenerateMessageEvent({ name: 'Bo', renderedText: 'x' }).event.data.userId
     expect(id()).toBe(id())
   })
 
   it('deletes each message once, then has nothing left to delete', () => {
     while (GenerateDeleteMessageEvent()) { /* clear the ones from other tests */ }
-    const { msgId } = GenerateMessageEvent({ text: 'x', renderedText: 'x' }).event.data
+    const { msgId } = GenerateMessageEvent({ renderedText: 'x' }).event.data
     expect(GenerateDeleteMessageEvent()).toEqual({ listener: 'delete-message', event: { msgId } })
     expect(GenerateDeleteMessageEvent()).toBeUndefined()
     expect(GenerateBanEvent()?.listener).toBe('delete-messages')

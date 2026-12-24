@@ -28,16 +28,17 @@ const FIELDS = {
   test: { type: 'button', label: 'Press me', value: 'pressed', group: 'Buttons' },
 }
 
-await fs.mkdir(folder, { recursive: true })
-await fs.writeFile(`${folder}/custom.ts`, CODE)
-await fs.writeFile(`${folder}/custom.html`, '<h1 id="title">{{title}}</h1>')
-await fs.writeFile(`${folder}/custom.css`, 'h1 { color: rgb(1, 2, 3); }')
-await fs.writeFile(`${folder}/custom.json`, JSON.stringify(FIELDS))
-
-const server = await createServer({ server: { port: 5199, strictPort: true } })
-await server.listen()
-const browser = await chromium.launch({ channel: 'chrome' })
+let server, browser
 try {
+  await fs.mkdir(folder, { recursive: true })
+  await fs.writeFile(`${folder}/custom.ts`, CODE)
+  await fs.writeFile(`${folder}/custom.html`, '<h1 id="title">{{title}}</h1>')
+  await fs.writeFile(`${folder}/custom.css`, 'h1 { color: rgb(1, 2, 3); }')
+  await fs.writeFile(`${folder}/custom.json`, JSON.stringify(FIELDS))
+
+  server = await createServer({ server: { port: 5199, strictPort: true } })
+  await server.listen()
+  browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
   const problems = []
   page.on('pageerror', error => problems.push(error.message))
@@ -95,8 +96,8 @@ try {
   assert.deepEqual(problems, [])
   console.log('The kit works in a browser')
 } finally {
-  await browser.close()
-  await server.close()
+  await browser?.close()
+  await server?.close()
   await fs.rm(folder, { recursive: true, force: true })
 }
 process.exit(0)
