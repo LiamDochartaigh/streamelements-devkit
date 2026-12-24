@@ -9,82 +9,66 @@ Build StreamElements widgets on your own computer, in your own editor, with inst
 - **Check goals and labels** by editing the session data, or let test events change it.
 - **Use it in OBS** while you work on it, with Copy OBS URL.
 
-## Getting Started
+## Getting started
 
-Use the following command to install the project dependencies. 
+You need [Node.js](https://nodejs.org) 22.12 or newer and [pnpm](https://pnpm.io).
 
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-```
-
-Once finished, run with this
-```bash
-# npm
-npm run dev
-
-# pnpm
 pnpm dev
 ```
 
-Then open the address it prints and pick a widget.
+Then open the address it prints and pick a widget. `Free-Chat-Widget` is there as an example.
 
-## Development
-1. Create a new folder under src/widgets with your widgets name.
-2. Create 4 seperate files `custom.css`, `custom.html`, (`custom.js` or `custom.ts`) and `custom.json`. Those 4 files represent the custom code that's used in a Streamelements widget.
-3. Each folder within the `src/widgets` directory represent a widget that can be previewed and tested.
+## Making a widget
 
-Restart the dev server after adding a widget folder.
+Add a folder to `src/widgets` with these files, which match the tabs in StreamElements' code editor. Then restart the dev server.
 
-The OBS URL only works while the dev server runs.
+| File | What it is |
+|---|---|
+| `custom.html` | HTML |
+| `custom.css` | CSS |
+| `custom.ts` or `custom.js` | JavaScript |
+| `custom.json` | Fields |
 
-The editor's test events change the session data too, so goals and "latest" labels move as they would on stream. Widgets open in several places, such as the editor and OBS, share `SE_API.store` changes and button presses.
+When it's ready, paste each file into its tab in StreamElements. With TypeScript, paste the `custom.js` that the kit writes next to your `custom.ts`.
 
-## Tests
-```bash
-pnpm test
-```
+## TypeScript
 
-## Using Typescript
-If you want type safety, create a `custom.ts` file instead of `custom.js` in the widget folder. Whenever you run `pnpm dev` or save changes to those `custom.ts` files, a transpiled javascript file is generated in the widget folder (which can later be used in Streamelements).
+Use `custom.ts` for type safety. The kit compiles it each time you save, and makes types for your fields from `custom.json`. StreamElements' events and `SE_API` have types too.
 
-Custom types for each widget are generated based on `custom.json` in each widget directory.
+```typescript
+let fields: CustomFields;
 
-All Streamelements events are fully typed.
-```Typescript
-// custom.ts
-
-window.addEventListener('onWidgetLoad', function (obj) {});
-
-window.addEventListener('onEventReceived', function (obj) {});
-
-window.addEventListener("onSessionUpdate", function (obj) {});
-```
-
-The Streamelements API is also fully typed. It's available globally as `SE_API`. Exactly the same as expected in widgets once live in Streamelements.
-
-Custom field types are generated during the build step or when saving `custom.json` files, via HMR (Hot Module Reload).
-
-## Differences To Streamelements
-One feature available in Streamelements that's not compatible in this devkit for Typescript files are variables injected via handlebars'.
-
-```Typescript
-// This won't work
-const msgLength = {{ messageLength }}
-```
-
-Instead I recommend assigning data from fields directly using the `onWidgetLoad` event payload.
-
-The `CustomFields` interface is globally available for each widget.
-
-```Typescript
-let fieldData: CustomFields;
-
-window.addEventListener('onWidgetLoad', function (obj) {
-  fieldData = obj.detail.fieldData;
+window.addEventListener('onWidgetLoad', (obj) => {
+  fields = obj.detail.fieldData;
 });
 
+window.addEventListener('onEventReceived', (obj) => {
+  if (obj.detail.listener === 'follower-latest') {
+    console.log(`${obj.detail.event.name} followed`);
+  }
+});
+
+window.addEventListener('onSessionUpdate', (obj) => {
+  console.log(obj.detail.session['follower-goal'].amount);
+});
+```
+
+- **Read fields from `onWidgetLoad`**, as above. Writing `{{ fieldName }}` in the code works in StreamElements, but isn't valid TypeScript.
+- **A widget is one file**, so it can't import others. Exports are allowed, for tests, and left out of the result.
+
+## Testing in the kit
+
+- Test events change the session data too, so goals and "latest" labels move as they would on stream.
+- A widget open in several places, such as the editor and OBS, shares its `SE_API.store` and button presses.
+- **Copy OBS URL** gives an address for a browser source. It only works while the dev server runs.
+
+## Working on the kit
+
+```bash
+pnpm lint
+pnpm test
+pnpm build        # also checks the types
+pnpm test:browser # needs Chrome
 ```

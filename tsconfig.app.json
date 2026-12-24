@@ -1,11 +1,13 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "src/**/*.json"],
-  "exclude": ["src/**/__tests__/*", "src/widgets/*" ],
+  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "src/**/*.json", "tests/*.ts"],
+  "exclude": ["src/**/__tests__/*", "src/widgets/*", "tests/widgetCode.test.ts"],
   "compilerOptions": {
     "composite": true,
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "noUncheckedIndexedAccess": false,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["webfontloader"],
     "paths": {
       "@/*": ["./src/*"]
     }

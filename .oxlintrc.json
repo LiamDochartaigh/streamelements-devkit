@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "vue"],
+  "categories": { "correctness": "error" },
+  "ignorePatterns": ["src/widgets", "src/widget-registry.ts", "src/assets/SE_API.js", "dist"]
+}

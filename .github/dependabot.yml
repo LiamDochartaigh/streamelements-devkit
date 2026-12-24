@@ -12,22 +12,31 @@ updates:
       default-days: 7
       semver-major-days: 30
     groups:
-      minor-and-patch:
+      # What the kit itself runs on.
+      production:
         applies-to: version-updates
-        patterns: ["*"]
+        dependency-type: "production"
         update-types: ["minor", "patch"]
-      # These only work in matching versions.
-      vite:
+      # What builds and tests it.
+      development:
         applies-to: version-updates
-        patterns: ["vite", "vitest", "@vitejs/*", "@tailwindcss/vite", "tailwindcss"]
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+      # Major updates come one by one, apart from these, which only work in matching versions.
+      vite-major:
+        applies-to: version-updates
+        patterns: ["vite", "vitest", "@vitejs/*", "tailwindcss", "@tailwindcss/*"]
         update-types: ["major"]
-      typescript:
+      typescript-major:
         applies-to: version-updates
         patterns: ["typescript", "vue-tsc", "@vue/tsconfig"]
         update-types: ["major"]
-      security:
+      production-security:
         applies-to: security-updates
-        patterns: ["*"]
+        dependency-type: "production"
+      development-security:
+        applies-to: security-updates
+        dependency-type: "development"
 
   - package-ecosystem: "github-actions"
     directory: "/"
