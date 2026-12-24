@@ -3,7 +3,7 @@
         <div class="grid gap-3 border-b border-line p-4">
             <div class="rounded-md border border-line bg-panel focus-within:border-accent">
                 <div ref="composer" contenteditable="true" role="textbox" aria-multiline="false" aria-label="Chat message" data-placeholder="Type a chat message"
-                    class="composer max-h-32 min-h-16 overflow-y-auto px-3 py-2 break-words !outline-none" @keydown="onKey" @paste.prevent="paste" />
+                    class="composer max-h-32 min-h-16 overflow-y-auto px-3 py-2 break-words !outline-none" @keydown="onKey" @input="tidy" @paste.prevent="paste" />
                 <div class="flex items-center justify-between gap-2 p-1.5">
                     <EmotePicker @pick="addEmote" />
                     <div class="flex gap-2">
@@ -13,7 +13,7 @@
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
-                <UiButton class="col-span-2" @click="emit('send', [GenerateRandomMessage()])">Random message</UiButton>
+                <UiButton class="col-span-2" @click="sendIfAny(GenerateRandomMessage())">Random message</UiButton>
                 <UiButton @click="sendIfAny(GenerateDeleteMessageEvent())">Delete a message</UiButton>
                 <UiButton @click="sendIfAny(GenerateBanEvent())">Ban a viewer</UiButton>
             </div>
@@ -56,7 +56,7 @@ import type { Emote } from '@/types/widget-types';
 import { useDevKitCache } from '@/utils/cache';
 import { messageFromSender } from '@/utils/chatSender';
 import { GenerateBanEvent, GenerateDeleteMessageEvent, GenerateRandomMessage } from '@/utils/events';
-import { toPlainText } from '@/utils/messageText';
+import { cleanHtml } from '@/utils/messageText';
 
 const MAX_RECENT = 20;
 
@@ -79,6 +79,11 @@ function write(html: string) {
     getSelection()?.collapseToEnd();
 }
 
+// Browsers leave a line break in an emptied box, which would hide the placeholder.
+function tidy() {
+    if (!cleanHtml(composer.value!.innerHTML)) composer.value!.innerHTML = '';
+}
+
 function addEmote({ name, src, srcset }: Emote) {
     write(`${composer.value!.innerHTML}<img class="emote" srcset="${srcset}" src="${src}" alt="${name}">&nbsp;`);
 }
@@ -89,11 +94,10 @@ function paste(event: ClipboardEvent) {
 }
 
 function sendMessage(highlighted = false) {
-    const renderedText = composer.value!.innerHTML;
-    const text = toPlainText(renderedText);
-    if (!text) return;
+    const renderedText = cleanHtml(composer.value!.innerHTML);
+    if (!renderedText) return;
     nothingSent.value = false;
-    emit('send', [messageFromSender(cache.value, { text, renderedText, highlighted })]);
+    emit('send', [messageFromSender(cache.value, { renderedText, highlighted })]);
 
     const recent = cache.value.recentMessages;
     if (recent.at(-1) !== renderedText) recent.push(renderedText);

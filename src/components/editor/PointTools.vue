@@ -26,7 +26,8 @@
                 <UiField label="Cost"><UiInput v-model="form.cost" type="number" min="1" required /></UiField>
                 <UiField label="Reward ID"><UiInput v-model="form.id" placeholder="Made up if empty" /></UiField>
                 <UiSwitch v-model="form.messageRequired" label="Viewer has to write a message" />
-                <UiButton type="submit" :disabled="isFull">Add reward</UiButton>
+                <UiButton type="submit" :disabled="isFull || isTaken">Add reward</UiButton>
+                <p v-if="isTaken" class="text-[13px] text-muted">Another reward has this ID. Each one needs its own.</p>
                 <p v-if="isFull" class="text-[13px] text-muted">Remove a reward to add another. The most is {{ MAX_REWARDS }}.</p>
             </form>
         </UiSection>
@@ -56,11 +57,12 @@ const emit = defineEmits<{ send: [WidgetEvents[]] }>();
 const cache = useDevKitCache();
 const form = ref(emptyForm());
 const messages = reactive<Record<string, string>>({});
+const isTaken = computed(() => cache.value.channelPointRewards.some(({ id }) => id === form.value.id.trim()));
 const isFull = computed(() => cache.value.channelPointRewards.length >= MAX_REWARDS);
 
 function add() {
     const name = form.value.name.trim();
-    if (!name || isFull.value) return;
+    if (!name || isFull.value || isTaken.value) return;
     cache.value.channelPointRewards.push({ ...form.value, name, id: form.value.id.trim() || nanoid() });
     form.value = emptyForm();
 }
@@ -69,9 +71,9 @@ function redeem({ id, name, cost, messageRequired }: DevKitCache['channelPointRe
     const text = messageRequired ? (messages[id] ?? '').trim() : '';
     if (messageRequired && !text) return;
     emit('send', [
-        GenerateChannelPointRedeem({ redemption: name, amount: cost, name: cache.value.displayName, message: text }),
+        GenerateChannelPointRedeem({ redemption: name, amount: cost, name: cache.value.displayName, userId: cache.value.userId, message: text }),
         // Twitch also posts the viewer's message in chat.
-        ...(text ? [messageFromSender(cache.value, { text, renderedText: escapeHtml(text), rewardId: id })] : []),
+        ...(text ? [messageFromSender(cache.value, { renderedText: escapeHtml(text), rewardId: id })] : []),
     ]);
     messages[id] = '';
 }

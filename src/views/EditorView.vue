@@ -23,9 +23,19 @@
             </div>
         </header>
 
+        <div v-if="urlToCopy" class="flex items-center gap-2 border-b border-line bg-panel px-4 py-2">
+            <span class="shrink-0 text-muted">Copy this address into OBS</span>
+            <input class="control" readonly aria-label="OBS URL" :value="urlToCopy" @focus="($event.target as HTMLInputElement).select()" />
+            <UiButton @click="urlToCopy = ''">Close</UiButton>
+        </div>
+
         <div class="flex min-h-0 flex-1">
             <aside v-show="cache.sidebarstate" aria-label="Widget fields" class="w-72 shrink-0 overflow-y-auto border-r border-line bg-panel">
-                <FieldsPanel :fields="fields" @change="setField" @press="(name, value) => preview?.PressButton(name, value)" />
+                <div v-if="fieldsError" role="alert" class="p-4">
+                    <p class="font-semibold">custom.json has a mistake in it</p>
+                    <p class="mt-1 break-words text-muted">{{ fieldsError }}</p>
+                </div>
+                <FieldsPanel v-else :fields="fields" @change="setField" @press="(name, value) => preview?.PressButton(name, value)" />
             </aside>
 
             <PreviewStage>
@@ -66,6 +76,7 @@ import UiButton from '@/components/ui/UiButton.vue';
 import WidgetPreview from '@/components/WidgetPreview.vue';
 import type { WidgetEvents } from '@/se-types';
 import { useDevKitCache } from '@/utils/cache';
+import { readFields } from '@/utils/fields';
 import { freshSession } from '@/utils/session';
 import { widgets } from '@/widget-registry';
 
@@ -83,11 +94,13 @@ const cache = useDevKitCache();
 // The router only opens this page for a widget that exists.
 const widget = widgets.find(({ name }) => name === useRoute().query.name)!;
 
-const fields = ref<Record<string, any>>(JSON.parse((widget.assets as { fields?: string }).fields ?? '{}'));
+const { fields: savedFields, error: fieldsError } = readFields((widget.assets as { fields?: string }).fields);
+const fields = ref(savedFields);
 const preview = ref<InstanceType<typeof WidgetPreview>>();
 const previewKey = ref(0);
 const simulate = ref(false);
 const copied = ref(false);
+const urlToCopy = ref('');
 let reloadTimer: ReturnType<typeof setTimeout> | undefined;
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -124,7 +137,14 @@ function resetSession() {
 async function copyUrl() {
     const { width, height } = cache.value.widgetDimensions;
     const { href } = router.resolve({ name: 'preview-widget', query: { name: widget.name, width, height } });
-    await navigator.clipboard.writeText(new URL(href, window.location.origin).href);
+    const url = new URL(href, window.location.origin).href;
+    try {
+        await navigator.clipboard.writeText(url);
+    } catch {
+        // Browsers only allow it on localhost or HTTPS, so not when the kit is opened from another computer.
+        urlToCopy.value = url;
+        return;
+    }
     copied.value = true;
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => { copied.value = false; }, 2000);

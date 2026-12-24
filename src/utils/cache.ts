@@ -48,6 +48,7 @@ function loadCache() {
 }
 
 let isLoaded = false;
+let isFromOtherTab = false;
 
 export function useDevKitCache() {
     if (!isLoaded) {
@@ -56,8 +57,18 @@ export function useDevKitCache() {
         // Detached, or saving would stop when the first component using the cache is unmounted.
         effectScope(true).run(() => {
             watch(cache, (newCache) => {
+                // The preview page plays events by itself all the time, which must not undo what is set up in the editor.
+                const isPreview = window.location.pathname.endsWith('/preview-widget');
+                const skip = isFromOtherTab || isPreview;
+                isFromOtherTab = false;
+                if (skip) return;
                 localStorage.setItem('devkit-cache', JSON.stringify(newCache));
             }, { deep: true });
+        });
+        window.addEventListener('storage', ({ key }) => {
+            if (key !== 'devkit-cache') return;
+            isFromOtherTab = true;
+            loadCache();
         });
     }
     return cache;

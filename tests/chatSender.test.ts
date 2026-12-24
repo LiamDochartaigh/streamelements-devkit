@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { messageFromSender } from '@/utils/chatSender'
 
 const cache = (changes = {}) => ({ displayName: 'Ann', userId: '', displayColor: '#123456', ...changes }) as any
-const send = (changes = {}, message = {}) => (messageFromSender(cache(changes), { text: 'hi', renderedText: 'hi', ...message }) as any).event.data
+const send = (changes = {}, message = {}) => (messageFromSender(cache(changes), { renderedText: 'hi', ...message }) as any).event.data
 
 describe('messages from the Chat tab', () => {
   it('sends a plain viewer when nothing is switched on', () => {
@@ -14,7 +14,7 @@ describe('messages from the Chat tab', () => {
   })
 
   it('makes the broadcaster chat in their own channel', () => {
-    const data = send({ sendMsgAsBroadcaster: true })
+    const data = send({ sendMsgAsBroadcaster: true, displayName: '' })
     expect(data.channel).toBe(data.nick)
   })
 
