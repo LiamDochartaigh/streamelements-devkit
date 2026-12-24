@@ -4,13 +4,14 @@
 </template>
 
 <script setup lang="ts">
-import lodash from "lodash";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import seData from "@/assets/StreamElementsData.json";
-import { type IndexableType } from '@/utility/CustomTypes';
 import { widgets } from "../widget-registry";
 import SE_API from "@/assets/SE_API?raw";
 import { io } from "socket.io-client";
 import { useRoute } from "vue-router";
+import { useDevKitCache } from "@/utils/cache";
+import { clone } from "@/utils/clone";
 import type { WidgetEvents } from "@/se-types";
 import { ButtonClicked, GenerateKVStoreEvent, GenerateRandomEvent, GenerateRandomMessage } from "@/utils/events";
 import { answerRequest, saveToStore, type ApiRequest } from "@/utils/seApi";
@@ -39,35 +40,27 @@ const routeHeight = computed(() => {
 
 const socket = io({ path: SOCKET_PATH, autoConnect: false });
 
-const props = defineProps({
-    fields: {
-        type: Object as PropType<IndexableType>,
-        required: true
-    },
-    simulate: {
-        type: Boolean as PropType<boolean>,
-        default: false
-    },
-    isEditorMode: {
-        type: Boolean as PropType<boolean>,
-        default: false
-    }
-});
+const props = withDefaults(defineProps<{
+    fields: Record<string, any>;
+    simulate?: boolean;
+    isEditorMode?: boolean;
+}>(), { simulate: false, isEditorMode: false });
 
-const widgetName = useRouter().currentRoute.value.query.name as string;
-const widget = widgets.find(widget => widget.name === widgetName)!;
+const widgetName = route.query.name as string;
+// A widget folder can lack any of its files.
+const assets: { css?: string; js?: string; template?: string } = widgets.find(widget => widget.name === widgetName)!.assets;
 
 const updatedCSS = ref('');
 const updatedJS = ref('');
 const updatedHTML = ref('');
-const updatedSeData: IndexableType = lodash.cloneDeep(seData);
-const iFrameContainer = ref();
+const updatedSeData: Record<string, any> = clone(seData);
+const iFrameContainer = ref<HTMLElement>();
 const timeoutId = ref<number | null>(null);
 let chatCounter = 0;
 
 // A getter, because resetting the session replaces the object.
 watch(() => devKitCache.value.session, (session) => {
-    DispatchIframeEvent(new CustomEvent('onSessionUpdate', { detail: { session: lodash.cloneDeep(session) } }));
+    DispatchIframeEvent(new CustomEvent('onSessionUpdate', { detail: { session: clone(session) } }));
 }, { deep: true });
 
 function WrapJSFile(fileString: string) {
@@ -87,15 +80,12 @@ function InitializeWidget() {
     updatedSeData.channel.username = devKitCache.value.displayName.toLowerCase();
     updatedSeData.channel.providerId = devKitCache.value.userId;
 
-    updatedCSS.value = applyFields(widget.assets.css ?? '', props.fields);
-    updatedJS.value = applyFields(widget.assets.js ?? '', props.fields);
+    updatedCSS.value = applyFields(assets.css ?? '', props.fields);
+    updatedJS.value = applyFields(assets.js ?? '', props.fields);
     updatedJS.value = WrapJSFile(updatedJS.value);
-    updatedHTML.value = applyFields(widget.assets.template ?? '', props.fields);
+    updatedHTML.value = applyFields(assets.template ?? '', props.fields);
 
-    if (!iFrameContainer.value) {
-        return;
-    }
-    
+    if (!iFrameContainer.value) return;
     iFrameContainer.value.innerHTML = "";
     const iframe = document.createElement('iframe');
     iframe.srcdoc = updatedHTML.value;
@@ -144,7 +134,7 @@ function InitializeWidget() {
 }
 
 function LoadWidget() {
-    DispatchIframeEvent(new CustomEvent('onWidgetLoad', { detail: lodash.cloneDeep(updatedSeData) }));
+    DispatchIframeEvent(new CustomEvent('onWidgetLoad', { detail: clone(updatedSeData) }));
 }
 
 function SimulateChat() {
@@ -237,7 +227,6 @@ defineExpose({
 </script>
 
 <style>
-/* Add your custom styles here */
 .widget {
     position: relative;
 }

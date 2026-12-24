@@ -1,9 +1,3 @@
-export type WidgetTypes = 'chat' | 'goal' | 'eventlist';
-
-export interface WidgetConfig {
-    type: WidgetTypes;
-}
-
 export interface Emote {
     name: string;
     src: string;

@@ -50,7 +50,7 @@ export default function genCustomFieldTypes(options: any = {
     async buildStart() {
       await genTypes();
     },
-    handleHotUpdate({ file, server }) {
+    handleHotUpdate({ file }) {
       if (!fileFilter.includes(path.basename(file))
         && path.dirname(file).includes(modulesDir)
         && path.extname(file) === '.json') {
