@@ -44,7 +44,9 @@ await server.listen()
 const browser = await chromium.launch({ channel: 'chrome' })
 await fs.mkdir('screenshots', { recursive: true })
 try {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } })
+  // One context, so the editor and the OBS page share storage as two tabs would.
+  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } })
+  const page = await context.newPage()
   const problems = []
   page.on('pageerror', error => problems.push(error.message))
   page.on('console', message => { if (message.type() === 'error') problems.push(message.text()) })
@@ -161,7 +163,7 @@ try {
   await page.keyboard.press('Escape')
 
   // The same widget in OBS hears the button too.
-  const obs = await page.context().newPage()
+  const obs = await context.newPage()
   await obs.goto(`http://localhost:5199/preview-widget?name=${WIDGET}`)
   await obs.waitForFunction(() => document.querySelector('iframe')?.contentWindow.seen?.ready)
   await press('Buttons')
