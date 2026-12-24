@@ -1,7 +1,7 @@
 <template>
     <div>
         <div>{{ fieldData?.label }}</div>
-        <input type="number" :value="props.fieldData?.value" @input="NumberChanged" />
+        <input type="number" :min="props.fieldData?.min" :max="props.fieldData?.max" :step="props.fieldData?.step ?? 'any'" :value="props.fieldData?.value" @input="NumberChanged" />
     </div>
 </template>
 

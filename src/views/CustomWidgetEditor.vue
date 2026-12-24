@@ -25,10 +25,6 @@
                     <div class="dialog_underline"></div>
 
                 </div>
-                <div class="dialog_tab" @click="dialogTab = 4" :class="dialogTab === 4 ? 'selected' : ''">
-                    Aggregates
-                    <div class="dialog_underline"></div>
-                </div>
             </div>
             <div class="dialog_content">
                 <template v-if="dialogTab === 0">
@@ -123,7 +119,8 @@
                     <div class="dialog_content_row gap-half">
                         <div class="dialog_content_cell">
                             <div>Revenue Goal</div>
-                            <div><input></input></div>
+                            <div><input type="number"
+                                    v-model.number="devKitCache.session['merch-goal-total']['amount']"></input></div>
                         </div>
                         <div class="dialog_content_cell">
                             <div>Merchandise Goal Items</div>
@@ -132,7 +129,8 @@
                         </div>
                         <div class="dialog_content_cell">
                             <div>Merchandise Goal Orders</div>
-                            <div><input v-model.number="devKitCache.session['merch-goal-orders']['amount']"></input>
+                            <div><input type="number"
+                                    v-model.number="devKitCache.session['merch-goal-orders']['amount']"></input>
                             </div>
                         </div>
                     </div>
@@ -142,12 +140,12 @@
                         <div class="dialog_content_cell">
                             <div>Follower Count</div>
                             <div><input type="number"
-                                    v-model.number="devKitCache.session['follower-session']['amount']"></input></div>
+                                    v-model.number="devKitCache.session['follower-session']['count']"></input></div>
                         </div>
                         <div class="dialog_content_cell">
                             <div>Subscriber Count</div>
                             <div><input type="number"
-                                    v-model.number="devKitCache.session['subscriber-session']['amount']"></input></div>
+                                    v-model.number="devKitCache.session['subscriber-session']['count']"></input></div>
                         </div>
                     </div>
                     <div class="dialog_content_row gap-half">
@@ -214,7 +212,7 @@
                                     </div>
                                 </div>
                                 <div>
-                                    <div class="subtitle">Name</div>
+                                    <div class="subtitle">Amount</div>
                                     <div><input type="number"
                                             v-model.number="devKitCache.session['cheer-session-top-donator']['amount']"></input>
                                     </div>
@@ -297,7 +295,7 @@
                             style="display: none; padding: 10px;">
                             <div v-for="(field) in GetFieldsKeyByGroup(group)">
                                 <CustomField :type="fieldsdata[field].type" :fieldData="fieldsdata[field]"
-                                    :fieldIndex="field" @input="FieldUpdated($event, field, true)"
+                                    :fieldIndex="field" @input="FieldUpdated($event, field)"
                                     @btnClick="EditorButtonClicked" />
                             </div>
                         </div>
@@ -379,7 +377,7 @@
                             </div>
                             <div>
                                 <div>Reward Cost</div>
-                                <input v-model="rewardForm.cost" type="text" placeholder="0" />
+                                <input v-model.number="rewardForm.cost" type="number" min="0" placeholder="0" />
                             </div>
                             <div>
                                 <div>Reward Id</div>
@@ -396,12 +394,11 @@
                         </div>
                         <div v-for="(item, index) in devKitCache.channelPointRewards"
                             style="margin-top: 10px; display: flex; gap:5px; align-items: center;">
-                            <button :disabled="messageRedeem ? true : false" class="channel-point-reward" @click="item.messageRequired ? messageRedeem = { id: item.id, amount: item.cost, redemption: item.name } : GenEventByType(GenerateChannelPointRedeem({
+                            <button :disabled="messageRedeem ? true : false" class="channel-point-reward" @click="item.messageRequired ? messageRedeem = { id: item.id, amount: item.cost, redemption: item.name } : SendEvents([GenerateChannelPointRedeem({
                                 amount: item.cost,
                                 redemption: item.name,
-                                id: item.id,
                                 name: displayName,
-                            }))">
+                            })])">
                                 <div>
                                     <div>{{ item.name }}</div>
                                     <div>{{ item.cost }}</div>
@@ -429,15 +426,15 @@
                     </div>
                     <div>
                         <button class="button"
-                            @click="GenEventByType(GenerateEvent('follower-latest', { name: displayName }))">Follow
+                            @click="SendEvents(GenerateEvent('follower-latest', { name: displayName }))">Follow
                             Event</button>
                     </div>
                     <div>
                         <button style="min-width: 100px;" class="button"
-                            @click="GenEventByType(GenerateEvent('tip-latest', { name: displayName, amount: donationAmount }))">Donation
+                            @click="SendEvents(GenerateEvent('tip-latest', { name: displayName, amount: donationAmount }))">Donation
                             Event
                         </button>
-                        <button class="button" @click="GenEventByType(GenerateEvent('tip-latest', {
+                        <button class="button" @click="SendEvents(GenerateEvent('tip-latest', {
                             message: 'This is a test message!',
                             name: displayName,
                             amount: donationAmount
@@ -447,22 +444,21 @@
                     </div>
                     <div>
                         <button class="button"
-                            @click="GenEventByType(GenerateEvent('cheer-latest', { name: displayName, amount: cheerAmount }))">Cheer
+                            @click="SendEvents(GenerateEvent('cheer-latest', { name: displayName, amount: cheerAmount }))">Cheer
                             Event</button>
                         <input style="min-height: 2em;" placeholder="cheer amount" type="number"
                             v-model="cheerAmount" />
                     </div>
                     <div>
-                        <button class="button" @click="GenEventByType(GenerateEvent('subscriber-latest', {
+                        <button class="button" @click="SendEvents(GenerateEvent('subscriber-latest', {
                             name: displayName,
                             amount: 1,
                             tier: '1000',
-                            gifted: true,
-                            isCommunityGift: false
+                            gifted: true
                         }))">Single Gifted Event</button>
                     </div>
                     <div>
-                        <button class="button" @click="GenEventByType(GenerateEvent('subscriber-latest', {
+                        <button class="button" @click="SendEvents(GenerateEvent('subscriber-latest', {
                             tier: '1000',
                             name: displayName,
                             amount: giftSubAmount ?? 3,
@@ -473,40 +469,44 @@
                     </div>
                     <div>
                         <button class="button"
-                            @click="GenEventByType(GenerateEvent('raid-latest', { name: displayName, amount: raidAmount }))">Raid
+                            @click="SendEvents(GenerateEvent('raid-latest', { name: displayName, amount: raidAmount }))">Raid
                             Event</button>
                         <input style="min-height: 2em;" placeholder="number of raiders" type="number"
                             v-model="raidAmount" />
                     </div>
                     <div>
-                        <button class="button" @click="GenEventByType(GenerateEvent('subscriber-latest', {
-                            message: 'This is a test sub!',
+                        <button class="button" @click="SendEvents(GenerateEvent('subscriber-latest', {
+                            message: 'This is a test resub!',
+                            tier: '1000',
+                            months: resubMonths,
                             name: displayName,
-                        }))">Sub w/ Message Event</button>
+                        }))">Resub Event</button>
+                        <input style="min-height: 2em;" placeholder="months" type="number" min="2"
+                            v-model="resubMonths" />
                     </div>
                     <div>
-                        <button class="button" @click="GenEventByType(GenerateEvent('subscriber-latest', {
+                        <button class="button" @click="SendEvents(GenerateEvent('subscriber-latest', {
                             message: 'This is a test sub!',
                             tier: '1000',
                             name: displayName
                         }))">Sub Event</button>
                     </div>
                     <div>
-                        <button class="button" @click="GenEventByType(GenerateEvent('subscriber-latest', {
+                        <button class="button" @click="SendEvents(GenerateEvent('subscriber-latest', {
                             message: 'This is a test sub!',
                             tier: '2000',
                             name: displayName
                         }))">Sub Event T2</button>
                     </div>
                     <div>
-                        <button class="button" @click="GenEventByType(GenerateEvent('subscriber-latest', {
+                        <button class="button" @click="SendEvents(GenerateEvent('subscriber-latest', {
                             message: 'This is a test sub!',
                             tier: '3000',
                             name: displayName
                         }))">Sub Event T3</button>
                     </div>
                     <div>
-                        <button class="button" @click="GenEventByType(GenerateEvent('subscriber-latest', {
+                        <button class="button" @click="SendEvents(GenerateEvent('subscriber-latest', {
                             message: 'This is a test sub!',
                             tier: 'prime',
                             name: displayName
@@ -563,8 +563,8 @@
         </div>
         <div class="overlay-wrapper">
             <div id="overlay" class="overlay">
-                <WidgetPreview @field-updated="FieldUpdated($event.value, $event.key, $event.reload ?? false)"
-                    :key="widgetKey" ref="widgetPreview" :simulate="simulate" :fields="fieldsdata">
+                <WidgetPreview @field-updated="FieldUpdated($event.value, $event.key, $event.reload)"
+                    :key="widgetKey" ref="widgetPreview" :simulate="simulate" :is-editor-mode="true" :fields="fieldsdata">
                 </WidgetPreview>
             </div>
         </div>
@@ -577,11 +577,15 @@ import WidgetPreview from "@/components/WidgetPreview.vue";
 import { type IndexableType } from '@/utility/CustomTypes';
 import { widgets } from "@/widget-registry";
 import EmoteSelection from "@/components/EmoteSelection.vue";
-import { Emote } from '@/types/widget-types';
+import type { Badge, Emote } from '@/types/widget-types';
 import BadgeSelection from "@/components/BadgeSelection.vue";
-import { WidgetEvents } from "@/se-types";
-import { GenerateChannelPointRedeem, GenerateEvent } from "@/utils/events";
-import SessionData from "@/assets/SessionUpdateData.json";
+import type { WidgetEvents } from "@/se-types";
+import {
+    GenerateBanEvent, GenerateChannelPointRedeem, GenerateDeleteMessageEvent, GenerateEvent, GenerateMessageEvent, GenerateRandomEvent, GenerateRandomMessage,
+} from "@/utils/events";
+import { toPlainText } from "@/utils/messageText";
+import { freshSession } from "@/utils/session";
+import { fieldGroups, groupOf } from "@/utils/fields";
 import { nanoid } from "nanoid";
 
 const widgetName = useRouter().currentRoute.value.query.name as string;
@@ -594,9 +598,10 @@ const donationAmount = ref();
 const cheerAmount = ref();
 const raidAmount = ref();
 const giftSubAmount = ref(3);
+const resubMonths = ref(6);
 const recentMessagePos = ref(0);
 
-const fieldsdata = ref<IndexableType>(JSON.parse(widget.value.assets.fields));
+const fieldsdata = ref<IndexableType>(JSON.parse(widget.value.assets.fields ?? '{}'));
 const simulate = ref(false);
 const customFieldGroups = ref<string[]>([]);
 const customFieldsRefs = ref<IndexableType>({});
@@ -622,13 +627,11 @@ const rewardForm = ref({
 });
 
 function CopyPreviewURL() {
-    navigator.clipboard.writeText(`${window.location.origin}/preview-widget?name=${widgetName}&width=${devKitCache.value.widgetDimensions.width}&height=${devKitCache.value.widgetDimensions.height}`)
+    navigator.clipboard.writeText(`${window.location.origin}/preview-widget?name=${encodeURIComponent(widgetName)}&width=${devKitCache.value.widgetDimensions.width}&height=${devKitCache.value.widgetDimensions.height}`)
 }
 
 function ResetSessionData() {
-    devKitCache.value.session = {
-        ...SessionData.session
-    };
+    devKitCache.value.session = freshSession() as typeof devKitCache.value.session;
     widgetKey.value++;
 }
 
@@ -642,9 +645,13 @@ function AddChannelPointReward() {
     });
 }
 
-function FieldUpdated(event: any, fieldName: any, reload: boolean) {
+function FieldUpdated(event: any, fieldName: string, reload = true) {
+    if (!fieldsdata.value[fieldName]) {
+        console.error(`The widget set the field "${fieldName}", which is not in its fields`);
+        return;
+    }
     fieldsdata.value[fieldName].value = event;
-    if (reload === undefined || reload) {
+    if (reload) {
         widgetKey.value++;
     }
 }
@@ -654,25 +661,12 @@ function EmoteAdded(emote: Emote) {
     textContent.value!.innerHTML += (emoteTemplate);
 }
 
-function GenEventByType(eventData: WidgetEvents | WidgetEvents[]) {
-    if (Array.isArray(eventData)) {
-        eventData.forEach(event_ => {
-            const event = new CustomEvent('onEventReceived', { detail: event_ });
-            widgetPreview.value?.DispatchIframeEvent(event);
-        })
-    }
-    else {
-        const event = new CustomEvent('onEventReceived', { detail: eventData });
-        widgetPreview.value?.DispatchIframeEvent(event);
-    }
+function SendEvents(events: WidgetEvents[]) {
+    widgetPreview.value?.SendEvents(events);
 }
 
-function EditorButtonClicked(clickEvent: any) {
-    const eventData = ButtonClicked(clickEvent.field, clickEvent.value);
-    parent.postMessage({
-        request: 'btnClick',
-        data: eventData
-    }, '*');
+function EditorButtonClicked(clickEvent: { field: string; value: string }) {
+    widgetPreview.value?.PressButton(clickEvent.field, clickEvent.value);
 }
 
 function ExpandSidebarGroup(refID: string) {
@@ -682,64 +676,47 @@ function ExpandSidebarGroup(refID: string) {
 }
 
 function BuildSidebar() {
-    const groups: string[] = [];
-    Object.keys(fieldsdata.value).forEach(currkey => {
-        if (groups.filter(group => group === fieldsdata.value[currkey].group.toString()).length === 0) {
-            groups.push(fieldsdata.value[currkey].group.toString());
-        }
-    });
-    customFieldGroups.value = groups;
+    customFieldGroups.value = fieldGroups(fieldsdata.value);
 }
 
 function GetFieldsKeyByGroup(groupName: string) {
-    let filteredObject: IndexableType = {};
-    Object.keys(fieldsdata.value).forEach(key => {
-        if (fieldsdata.value[key].group === groupName) {
-            filteredObject[key] = fieldsdata.value[key];
-        }
-    });
-    return Object.keys(filteredObject);
+    return Object.keys(fieldsdata.value).filter(key => groupOf(fieldsdata.value[key]) === groupName);
 }
 
 function TriggerRandomEvent() {
-    let eventData = GenerateRandomEvent();
-    const event = new CustomEvent('onEventReceived', { detail: eventData });
-    widgetPreview.value?.DispatchIframeEvent(event);
+    SendEvents(GenerateRandomEvent());
 }
 
 function TriggerRandomMessage() {
-    let eventData = GenerateRandomMessage();
-    const event = new CustomEvent('onEventReceived', { detail: eventData });
-    widgetPreview.value?.DispatchIframeEvent(event);
+    SendEvents([GenerateRandomMessage()]);
 }
 
 function SendMessage(highlighted = false) {
-    if (textContent.value?.innerHTML == '<br>'
-        || textContent.value?.innerHTML == ''
-    ) return;
-    const badgesArr = [];
+    const renderedText = textContent.value?.innerHTML ?? '';
+    const text = toPlainText(renderedText);
+    if (!text) return;
+    const badgesArr: Badge[] = [];
     if (devKitCache.value.firstBadge && devKitCache.value.firstBadge.type !== 'no-badge-selected') { badgesArr.push(devKitCache.value.firstBadge); }
     if (devKitCache.value.secondBadge && devKitCache.value.secondBadge.type !== 'no-badge-selected') { badgesArr.push(devKitCache.value.secondBadge); }
 
     if (messageRedeem.value) {
-        // Send channel points
-        GenEventByType(GenerateChannelPointRedeem({
+        SendEvents([GenerateChannelPointRedeem({
             amount: messageRedeem.value.amount,
-            id: messageRedeem.value.id,
             redemption: messageRedeem.value.redemption,
-            name: displayName.value
-        }));
+            name: displayName.value,
+            message: text,
+        })]);
     }
 
-    let eventData = GenerateMessageEvent({
-        msgTxt: textContent.value!.innerHTML,
-        renderedText: textContent.value!.innerHTML,
+    SendEvents([GenerateMessageEvent({
+        text,
+        renderedText,
         name: displayName.value,
-        channel: devKitCache.value.sendMsgAsBroadcaster ? displayName.value : 'test_channel',
+        channel: devKitCache.value.sendMsgAsBroadcaster ? displayName.value?.toLowerCase() : 'test_channel',
         badges: badgesArr,
         tags: {
-            mod: devKitCache.value.sendMsgAsModerator ? '1' : '0',
-            subscriber: devKitCache.value.sendMsgAsSubscriber ? '1' : '0',
+            ...(devKitCache.value.sendMsgAsModerator ? { mod: '1' } : {}),
+            ...(devKitCache.value.sendMsgAsSubscriber ? { subscriber: '1' } : {}),
             ...(devKitCache.value.sendAsFirstMessage ? {
                 "first-msg": '1'
             } : {}),
@@ -752,10 +729,7 @@ function SendMessage(highlighted = false) {
         },
         displayColor: devKitCache.value.displayColor,
         userId: devKitCache.value.userId,
-    });
-
-    const event = new CustomEvent('onEventReceived', { detail: eventData });
-    widgetPreview.value?.DispatchIframeEvent(event);
+    })]);
 
     // Only push a new recent message if different from the last message
     if (devKitCache.value.recentMessages[devKitCache.value.recentMessages.length - 1] !== textContent.value?.innerHTML) {
@@ -771,13 +745,13 @@ function SendMessage(highlighted = false) {
 }
 
 function BanRandomUser() {
-    let eventData = GenerateBanEvent();
-    widgetPreview.value?.DispatchIframeEvent(eventData);
+    const event = GenerateBanEvent();
+    if (event) SendEvents([event]);
 }
 
 function DeleteRandomMessage() {
-    let eventData = GenerateDeleteMessageEvent();
-    widgetPreview.value?.DispatchIframeEvent(eventData);
+    const event = GenerateDeleteMessageEvent();
+    if (event) SendEvents([event]);
 }
 
 function HandleKeyDown(event: KeyboardEvent) {
@@ -787,13 +761,10 @@ function HandleKeyDown(event: KeyboardEvent) {
     }
     else if (event.key === 'ArrowUp' && document.activeElement === textContent.value) {
 
-        recentMessagePos.value--;
-        if (recentMessagePos.value - 1 < 0) {
-            recentMessagePos.value = devKitCache.value.recentMessages.length;
+        if (recentMessagePos.value > 0) {
+            recentMessagePos.value--;
+            textContent.value.innerHTML = devKitCache.value.recentMessages[recentMessagePos.value];
         }
-
-        const recentText = devKitCache.value.recentMessages[recentMessagePos.value];
-        textContent.value.innerHTML = recentText;
 
         event.preventDefault();
     }
@@ -805,6 +776,7 @@ function HandleKeyDown(event: KeyboardEvent) {
             textContent.value.innerHTML = recentText;
         }
         else {
+            recentMessagePos.value = devKitCache.value.recentMessages.length;
             textContent.value.innerHTML = '';
         }
         event.preventDefault();
@@ -817,8 +789,8 @@ function hideDialog() {
 
 }
 
-function handleClickOutside(event: PointerEvent) {
-    if (showDialog.value && dialogRef.value && !dialogRef.value.contains(event.target)) {
+function handleClickOutside(event: MouseEvent) {
+    if (showDialog.value && dialogRef.value && !dialogRef.value.contains(event.target as Node)) {
         hideDialog();
     }
 }

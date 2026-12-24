@@ -1,47 +1,26 @@
-import { Plugin } from 'vite';
+import type { Server as HttpServer } from 'node:http';
+import type { Plugin } from 'vite';
 import { Server } from 'socket.io';
+import { SOCKET_PATH } from '../../src/utils/socketPath';
+
+// Passes store changes and button presses on to every page showing a widget, such as the editor and OBS.
+export function attachSocket(httpServer: HttpServer) {
+    // Shares the dev server's port, so there is none to set. Vite's own hot reload socket has to be left alone.
+    const io = new Server(httpServer, { path: SOCKET_PATH, destroyUpgrade: false, serveClient: false });
+    io.on('connection', (socket) => {
+        for (const name of ['kvstore:update', 'btnClick']) socket.on(name, message => io.emit(name, message));
+    });
+    return io;
+}
 
 export default function socketIOServer(): Plugin {
-    let io: Server;
-
-    function closeServer() {
-        console.log("Stopping Socket.IO server...");
-        io.sockets.sockets.forEach((socket) => {
-            socket.disconnect(true);
-            socket.removeAllListeners();
-        });
-        io.httpServer.close();
-    }
-
-    function openServer() {
-        console.log("Starting Socket.IO server...");
-        io = new Server(+process.env.VITE_SOCKET_PORT! || 3001, {
-            cors: {
-                origin: "*",
-            }
-        });
-        io.on("connection", (socket) => {
-            console.log("a user connected");
-            socket.on("disconnect", () => {
-                console.log("user disconnected");
-            });
-            socket.on("kvstore:update", (message) => {
-                io.emit("kvstore:update", message);
-            });
-            socket.on("btnClick", (message) => {
-                io.emit("btnClick", message);
-            });
-
-        });
-    }
-
     return {
         name: 'vite-socket-io',
-        buildStart() {
-            openServer();
+        configureServer({ httpServer }) {
+            if (httpServer) attachSocket(httpServer as HttpServer);
         },
-        buildEnd() {
-            closeServer();
+        configurePreviewServer({ httpServer }) {
+            attachSocket(httpServer as HttpServer);
         }
     };
 }

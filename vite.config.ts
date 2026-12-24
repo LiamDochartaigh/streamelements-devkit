@@ -14,8 +14,8 @@ export default defineConfig({
   plugins: [
     vue(),
     customFields(),
-    widgetRegistry(),
     customTransformer(),
+    widgetRegistry(),
     socketIOServer(),
     AutoImport({
       imports: [
