@@ -1,0 +1,40 @@
+version: 2
+updates:
+  # Covers pnpm too: it reads and updates pnpm-lock.yaml.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    # Gives a broken or hijacked release time to be noticed. Security updates do not wait.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      # These only work in matching versions.
+      vite:
+        applies-to: version-updates
+        patterns: ["vite", "vitest", "@vitejs/*", "@tailwindcss/vite", "tailwindcss"]
+        update-types: ["major"]
+      typescript:
+        applies-to: version-updates
+        patterns: ["typescript", "vue-tsc", "@vue/tsconfig"]
+        update-types: ["major"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
