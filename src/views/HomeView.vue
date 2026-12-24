@@ -37,17 +37,15 @@ import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import UiInput from '@/components/ui/UiInput.vue';
+import { readFields } from '@/utils/fields';
 import { widgets } from '@/widget-registry';
 
 const search = ref('');
 
-function describe(json = '{}') {
-    try {
-        const { length } = Object.keys(JSON.parse(json));
-        return `${length} ${length === 1 ? 'field' : 'fields'}`;
-    } catch {
-        return 'custom.json could not be read';
-    }
+function describe(json?: string) {
+    const { fields, error } = readFields(json);
+    const { length } = Object.keys(fields);
+    return error ? 'custom.json has a mistake in it' : `${length} ${length === 1 ? 'field' : 'fields'}`;
 }
 
 const all = widgets.map(({ name, assets }) => ({ name, fields: describe((assets as { fields?: string }).fields) }))

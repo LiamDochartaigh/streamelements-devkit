@@ -43,6 +43,7 @@ describe('SE_API answers', () => {
 
   it('takes cheers out of a message, as in the StreamElements docs', () => {
     expect(ask('cheer_filter', { message: 'shamrock100 This is a cheer message cheer100 cheer100 cheerwhal100' }).result).toBe('This is a cheer message')
+    expect(ask('cheer_filter', { message: 'my ps5 broke, user123 cheer100' }).result).toBe('my ps5 broke, user123')
   })
 
   it('reloads after setField unless told not to', () => {

@@ -33,17 +33,18 @@ const FIELDS = {
   test: { type: 'button', label: 'Press me', value: 'pressed', group: 'Buttons' },
 }
 
-await fs.mkdir(folder, { recursive: true })
-await fs.writeFile(`${folder}/custom.ts`, CODE)
-await fs.writeFile(`${folder}/custom.html`, '<h1 id="title">{{title}}</h1>')
-await fs.writeFile(`${folder}/custom.css`, 'h1 { color: {{color}}; font: 700 {{size}}px "{{font}}"; margin: 20px; }')
-await fs.writeFile(`${folder}/custom.json`, JSON.stringify(FIELDS))
-
-const server = await createServer({ server: { port: 5199, strictPort: true } })
-await server.listen()
-const browser = await chromium.launch({ channel: 'chrome' })
-await fs.mkdir('screenshots', { recursive: true })
+let server, browser
 try {
+  await fs.mkdir(folder, { recursive: true })
+  await fs.writeFile(`${folder}/custom.ts`, CODE)
+  await fs.writeFile(`${folder}/custom.html`, '<h1 id="title">{{title}}</h1>')
+  await fs.writeFile(`${folder}/custom.css`, 'h1 { color: {{color}}; font: 700 {{size}}px "{{font}}"; margin: 20px; }')
+  await fs.writeFile(`${folder}/custom.json`, JSON.stringify(FIELDS))
+
+  server = await createServer({ server: { port: 5199, strictPort: true } })
+  await server.listen()
+  browser = await chromium.launch({ channel: 'chrome' })
+  await fs.mkdir('screenshots', { recursive: true })
   // One context, so the editor and the OBS page share storage as two tabs would.
   const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } })
   const page = await context.newPage()
@@ -107,6 +108,11 @@ try {
   await page.getByLabel('Months').fill('12')
   await press('Send sub')
   assert.equal((await events()).at(-1).event.amount, 12)
+  const tip = page.getByLabel('Amount', { exact: true }).first()
+  await tip.fill('')
+  await tip.pressSequentially('0.05')
+  await press('Send tip')
+  assert.equal((await events()).at(-1).event.amount, 0.05)
   await theme('dark')
   await shoot('events-dark')
 
@@ -140,6 +146,7 @@ try {
   await press('Send')
   const kappa = (await events()).at(-1).event
   assert.equal(kappa.data.text, 'Kappa')
+  assert.match(kappa.renderedText, /^<img [^>]+>$/)
   assert.deepEqual(kappa.data.emotes.map(({ name, start, end }) => [name, start, end]), [['Kappa', 0, 4]])
   assert.equal(kappa.data.badges[0].type, 'moderator')
   assert.equal(kappa.data.tags.mod, '1')
@@ -203,8 +210,8 @@ try {
   assert.deepEqual(problems, [])
   console.log('The kit works in a browser')
 } finally {
-  await browser.close()
-  await server.close()
+  await browser?.close()
+  await server?.close()
   await fs.rm(folder, { recursive: true, force: true })
 }
 process.exit(0)

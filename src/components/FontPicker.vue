@@ -2,7 +2,7 @@
     <PickerPopover placeholder="Search fonts">
         <template #trigger>
             <button type="button" class="control flex items-center justify-between gap-2 text-left" :aria-label="`${label}: ${model || 'None'}`">
-                <span class="min-w-0 truncate" :style="{ fontFamily: model }">{{ model || 'Choose a font' }}</span>
+                <span class="min-w-0 truncate" :style="{ fontFamily: model && `'${model}'` }">{{ model || 'Choose a font' }}</span>
                 <ChevronDown class="size-4 shrink-0 text-muted" />
             </button>
         </template>
