@@ -16,27 +16,23 @@ updates:
       production:
         applies-to: version-updates
         dependency-type: "production"
-        update-types: ["minor", "patch"]
       # What builds and tests it.
       development:
         applies-to: version-updates
         dependency-type: "development"
-        update-types: ["minor", "patch"]
-      # Major updates come one by one, apart from these, which only work in matching versions.
-      vite-major:
-        applies-to: version-updates
-        patterns: ["vite", "vitest", "@vitejs/*", "tailwindcss", "@tailwindcss/*"]
-        update-types: ["major"]
-      typescript-major:
-        applies-to: version-updates
-        patterns: ["typescript", "vue-tsc", "@vue/tsconfig"]
-        update-types: ["major"]
       production-security:
         applies-to: security-updates
         dependency-type: "production"
       development-security:
         applies-to: security-updates
         dependency-type: "development"
+    ignore:
+      # vue-tsc does not work with TypeScript 7 yet, and would hold back the whole group.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Matches the Node.js version in ci.yml.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
