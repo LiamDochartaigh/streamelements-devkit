@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
-import { PropType } from 'vue';
+import type { PropType } from 'vue';
 
 const isOpen = ref(false);
 const dropdown = ref(null);

@@ -3,7 +3,7 @@
         "follower-latest": {
             "avatar": "https://cdn.streamelements.com/assets/dashboard/my-overlays/overlay-default-preview-2.jpg",
             "providerId": "135181000",
-            "name": "velma",
+            "name": "noblenewt",
             "_id": "654113a0b928ce0e5104bfc7",
             "sessionTop": false,
             "type": "follower",
@@ -76,7 +76,7 @@
         },
         "subscriber-alltime-gifter": {
             "amount": 0,
-            "name": "answessie"
+            "name": "retroraven"
         },
         "host-latest": {
             "name": "",
@@ -109,7 +109,7 @@
             "amount": 0
         },
         "cheer-session-top-donation": {
-            "name": "Liam",
+            "name": "pixelpanda",
             "amount": 1000
         },
         "cheer-weekly-top-donation": {
@@ -125,7 +125,7 @@
             "amount": 0
         },
         "cheer-session-top-donator": {
-            "name": "tasty",
+            "name": "luckylynx",
             "amount": 10000
         },
         "cheer-weekly-top-donator": {
@@ -133,7 +133,7 @@
             "amount": 0
         },
         "cheer-monthly-top-donator": {
-            "name": "grandflashmaster",
+            "name": "sunnyseal",
             "amount": 100
         },
         "cheer-alltime-top-donator": {
@@ -141,40 +141,40 @@
             "amount": 0
         },
         "tip-latest": {
-            "name": "we",
+            "name": "plainpuffin",
             "amount": 38.9,
             "message": " "
         },
         "tip-session-top-donation": {
-            "name": "we",
+            "name": "plainpuffin",
             "amount": 38.9
         },
         "tip-weekly-top-donation": {
-            "name": "we",
+            "name": "plainpuffin",
             "amount": 38.9
         },
         "tip-monthly-top-donation": {
-            "name": "angeroow",
+            "name": "cosmicfox",
             "amount": 50
         },
         "tip-alltime-top-donation": {
-            "name": "we",
+            "name": "plainpuffin",
             "amount": 38.9
         },
         "tip-session-top-donator": {
-            "name": "we",
+            "name": "plainpuffin",
             "amount": 38.9
         },
         "tip-weekly-top-donator": {
-            "name": "we",
+            "name": "plainpuffin",
             "amount": 155.6
         },
         "tip-monthly-top-donator": {
-            "name": "deadliestace93",
+            "name": "jadeotter",
             "amount": 155.6
         },
         "tip-alltime-top-donator": {
-            "name": "we",
+            "name": "plainpuffin",
             "amount": 155.6
         },
         "tip-session": {
@@ -213,90 +213,90 @@
             {
                 "avatar": "https://cdn.streamelements.com/assets/dashboard/my-overlays/overlay-default-preview-2.jpg",
                 "providerId": "135181000",
-                "name": "velma",
+                "name": "noblenewt",
                 "_id": "654113a0b928ce0e5104bfc7",
                 "sessionTop": false,
                 "type": "follower",
                 "originalEventName": "follower-latest"
             },
             {
-                "name": "angeroow",
+                "name": "cosmicfox",
                 "_id": "5d23b8a9458d820d9f15e0b5",
                 "createdAt": "2019-07-08T21:42:01.453Z",
                 "type": "follower"
             },
             {
-                "name": "lco8",
+                "name": "happyheron",
                 "createdAt": "2019-01-19T03:57:31.829Z",
                 "type": "follower"
             },
             {
-                "name": "gripzzisdabomb",
+                "name": "boldbadger",
                 "createdAt": "2019-01-15T05:06:28.372Z",
                 "type": "follower"
             },
             {
-                "name": "jastikamoon",
+                "name": "fuzzyferret",
                 "createdAt": "2019-01-12T01:29:26.667Z",
                 "type": "follower"
             },
             {
-                "name": "d3nnyxl",
+                "name": "emberowl",
                 "createdAt": "2019-01-09T13:33:41.901Z",
                 "type": "follower"
             },
             {
-                "name": "grandflashmaster",
+                "name": "sunnyseal",
                 "createdAt": "2018-12-30T19:15:13.318Z",
                 "type": "follower"
             },
             {
-                "name": "canibauz",
+                "name": "sleepysloth",
                 "createdAt": "2018-12-27T11:31:54.572Z",
                 "type": "follower"
             },
             {
-                "name": "zboyo",
+                "name": "tinytapir",
                 "createdAt": "2018-12-20T06:08:45.291Z",
                 "type": "follower"
             },
             {
-                "name": "deadliestace93",
+                "name": "jadeotter",
                 "createdAt": "2018-12-19T18:49:06.525Z",
                 "type": "follower"
             },
             {
-                "name": "xindrrak",
+                "name": "rustyrobin",
                 "createdAt": "2018-12-15T20:24:21.692Z",
                 "type": "follower"
             },
             {
-                "name": "lordyeshua",
+                "name": "jollyjay",
                 "createdAt": "2018-12-12T16:57:35.845Z",
                 "type": "follower"
             },
             {
-                "name": "lalalandx2",
+                "name": "gentlegecko",
                 "createdAt": "2018-12-12T11:08:29.457Z",
                 "type": "follower"
             },
             {
-                "name": "firesageplays",
+                "name": "quietquokka",
                 "createdAt": "2018-12-11T20:05:23.953Z",
                 "type": "follower"
             },
             {
-                "name": "little_mackie",
+                "name": "icyibis",
                 "createdAt": "2018-12-05T09:34:51.437Z",
                 "type": "follower"
             },
             {
-                "name": "answessie",
+                "name": "retroraven",
                 "createdAt": "2018-11-28T15:47:04.099Z",
                 "type": "follower"
             },
             {
-                "name": "thenewhackandslash",
+                "name": "merrymole",
                 "createdAt": "2018-11-21T19:50:05.194Z",
                 "type": "follower"
             }
@@ -307,151 +307,151 @@
         "cheer-recent": [],
         "tip-recent": [
             {
-                "name": "we",
+                "name": "plainpuffin",
                 "amount": 38.9,
                 "createdAt": "2022-06-22T07:26:54.035Z",
                 "type": "tip"
             },
             {
-                "name": "Tasd",
+                "name": "lunabyte",
                 "amount": 5.5,
                 "createdAt": "2022-06-22T07:26:53.879Z",
                 "type": "tip"
             },
             {
-                "name": "dsdsd",
+                "name": "misty_moose",
                 "amount": 10.5,
                 "createdAt": "2022-06-22T07:26:53.716Z",
                 "type": "tip"
             },
             {
-                "name": "Testi",
+                "name": "turboturtle",
                 "amount": 0.1,
                 "createdAt": "2022-06-22T07:26:53.561Z",
                 "type": "tip"
             },
             {
-                "name": "sd",
+                "name": "kindkoala",
                 "amount": 10.5,
                 "createdAt": "2022-06-22T07:26:53.393Z",
                 "type": "tip"
             },
             {
-                "name": "Testihg",
+                "name": "mochimage",
                 "amount": 0.78,
                 "createdAt": "2022-06-22T07:26:53.215Z",
                 "type": "tip"
             },
             {
-                "name": "LiamDono",
+                "name": "novaknight",
                 "amount": 9.66,
                 "createdAt": "2022-06-22T07:26:53.052Z",
                 "type": "tip"
             },
             {
-                "name": "Tasd",
+                "name": "lunabyte",
                 "amount": 5.5,
                 "createdAt": "2022-05-25T20:21:14.752Z",
                 "type": "tip"
             },
             {
-                "name": "LiamDono",
+                "name": "novaknight",
                 "amount": 9.66,
                 "createdAt": "2022-05-25T20:21:14.694Z",
                 "type": "tip"
             },
             {
-                "name": "sd",
+                "name": "kindkoala",
                 "amount": 10.5,
                 "createdAt": "2022-05-25T20:21:14.581Z",
                 "type": "tip"
             },
             {
-                "name": "Testi",
+                "name": "turboturtle",
                 "amount": 0.1,
                 "createdAt": "2022-05-25T20:21:14.501Z",
                 "type": "tip"
             },
             {
-                "name": "Testihg",
+                "name": "mochimage",
                 "amount": 0.78,
                 "createdAt": "2022-05-25T20:21:14.419Z",
                 "type": "tip"
             },
             {
-                "name": "dsdsd",
+                "name": "misty_moose",
                 "amount": 10.5,
                 "createdAt": "2022-05-25T20:21:14.335Z",
                 "type": "tip"
             },
             {
-                "name": "we",
+                "name": "plainpuffin",
                 "amount": 38.9,
                 "createdAt": "2022-05-25T20:21:14.251Z",
                 "type": "tip"
             },
             {
-                "name": "Testi",
+                "name": "turboturtle",
                 "amount": 0.1,
                 "createdAt": "2022-05-25T14:17:45.964Z",
                 "type": "tip"
             },
             {
-                "name": "Tasd",
+                "name": "lunabyte",
                 "amount": 5.5,
                 "createdAt": "2022-05-25T14:17:45.894Z",
                 "type": "tip"
             },
             {
-                "name": "sd",
+                "name": "kindkoala",
                 "amount": 10.5,
                 "createdAt": "2022-05-25T14:17:45.806Z",
                 "type": "tip"
             },
             {
-                "name": "we",
+                "name": "plainpuffin",
                 "amount": 38.9,
                 "createdAt": "2022-05-25T14:17:45.722Z",
                 "type": "tip"
             },
             {
-                "name": "dsdsd",
+                "name": "misty_moose",
                 "amount": 10.5,
                 "createdAt": "2022-05-25T14:17:45.640Z",
                 "type": "tip"
             },
             {
-                "name": "LiamDono",
+                "name": "novaknight",
                 "amount": 9.66,
                 "createdAt": "2022-05-25T14:17:45.551Z",
                 "type": "tip"
             },
             {
-                "name": "Testihg",
+                "name": "mochimage",
                 "amount": 0.78,
                 "createdAt": "2022-05-25T14:17:45.471Z",
                 "type": "tip"
             },
             {
-                "name": "Tasd",
+                "name": "lunabyte",
                 "amount": 5.5,
                 "createdAt": "2022-05-23T16:08:23.171Z",
                 "type": "tip"
             },
             {
-                "name": "we",
+                "name": "plainpuffin",
                 "amount": 38.9,
                 "createdAt": "2022-05-23T16:08:23.118Z",
                 "type": "tip"
             },
             {
-                "name": "Testi",
+                "name": "turboturtle",
                 "amount": 0.1,
                 "createdAt": "2022-05-23T16:08:23.022Z",
                 "type": "tip"
             },
             {
-                "name": "LiamDono",
+                "name": "novaknight",
                 "amount": 9.66,
                 "createdAt": "2022-05-23T16:08:22.901Z",
                 "type": "tip"
