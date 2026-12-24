@@ -38,7 +38,6 @@ export default function widgetRegistry(options: WidgetRegistryOptions = {
           const moduleFiles = await fs.readdir(modulePath);
 
           const assets: Assets = {};
-          let config;
 
           const fileFilter = ['tsconfig.json'];
           for (const file of moduleFiles) {
@@ -48,7 +47,7 @@ export default function widgetRegistry(options: WidgetRegistryOptions = {
               if (validExtensions.includes(extension) && !fileFilter.includes(file)) {
                 const importPath = path.join('@/widgets', moduleName, file)
                   .replace(/\\/g, '/');
-                const newImport = generateImport({ filePath: importPath, type: assetType, virtualImport: extension === '.ts' ? '?raw' : '?raw' });
+                const newImport = generateImport({ filePath: importPath, type: assetType, virtualImport: '?raw' });
                 assets[assetType] = `${newImport.name}`;
                 imports.push(newImport.statement);
                 break;
@@ -59,11 +58,10 @@ export default function widgetRegistry(options: WidgetRegistryOptions = {
           modules.push(JSON.stringify({
             name: moduleName,
             assets,
-            config,
           }, null, 2));
         }
 
-        const assetsReg = new RegExp(`(${Object.keys(fileExtensions).concat('config').join('|')}):\\s*['"](.+?)['"]`, 'g');
+        const assetsReg = new RegExp(`(${Object.keys(fileExtensions).join('|')}):\\s*['"](.+?)['"]`, 'g');
         let stringifyWidgets = modules.join(',\n').replace(/"([a-zA-Z_$][a-zA-Z0-9_$]*)"\s*:/g, '$1:');
         stringifyWidgets = stringifyWidgets.replace(assetsReg, '$1: $2');
 

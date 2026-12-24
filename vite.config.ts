@@ -1,7 +1,4 @@
 import { fileURLToPath, URL } from 'node:url'
-import AutoImport from 'unplugin-auto-import/vite'
-import Components from 'unplugin-vue-components/vite'
-
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
@@ -19,27 +16,7 @@ export default defineConfig({
     customTransformer(),
     widgetRegistry(),
     socketIOServer(),
-    AutoImport({
-      imports: [
-        'vue',
-        {
-          'vue-router/auto': ['useRoute', 'useRouter'],
-        },
-      ],
-      dts: 'src/auto-imports.d.ts',
-      eslintrc: {
-        enabled: true,
-      },
-      vueTemplate: true,
-      include: [/\.[jt]sx?$/, /\.astro$/, /\.vue$/, /\.vue\?vue/, /\.svelte$/],
-      dirs: ['src/utils'],
-    }),
-    Components({
-      dts: 'src/components.d.ts',
-      dirs: ['src/layouts', 'src/components'],
-    })
   ],
-  logLevel: 'info',
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

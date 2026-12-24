@@ -1,6 +1,6 @@
-import cloneDeep from 'lodash/cloneDeep';
 import defaults from '@/assets/SessionUpdateData.json';
 import type { WidgetEvents } from '@/se-types';
+import { clone } from './clone';
 
 type Session = Record<string, any>;
 
@@ -8,10 +8,10 @@ const MAX_RECENT = 25;
 const SUB_POINTS: Record<string, number> = { 2000: 2, 3000: 6 };
 
 // Always a copy: the test tools change sessions in place, which would otherwise change the defaults too.
-export const freshSession = (): Session => cloneDeep(defaults.session);
+export const freshSession = (): Session => clone(defaults.session);
 
 // Sessions saved by an older version of the kit can miss keys.
-export const completeSession = (saved: Session | undefined): Session => ({ ...freshSession(), ...cloneDeep(saved ?? {}) });
+export const completeSession = (saved: Session | undefined): Session => ({ ...freshSession(), ...clone(saved ?? {}) });
 
 // Counts an event the way StreamElements does before it sends onSessionUpdate.
 export function applyToSession(session: Session, { listener, event }: WidgetEvents, now = new Date()) {

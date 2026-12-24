@@ -24,10 +24,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
       - run: pnpm exec vitest run
-      - run: pnpm build-only
-      # After the build, which generates the widget list the types need.
-      - run: pnpm type-check
+      # Types last, because the build generates the widget list they need.
+      - run: pnpm build
       - run: pnpm test:browser
       - uses: actions/upload-artifact@v4
         if: always()

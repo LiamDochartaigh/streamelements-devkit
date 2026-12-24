@@ -1,35 +1,7 @@
 {
   "files": [],
   "references": [
-    {
-      "path": "./tsconfig.node.json"
-    },
-    {
-      "path": "./tsconfig.app.json"
-    }
-  ],
-  "compilerOptions": {
-    "lib": ["ES2022", "dom"],
-    "allowJs": true,
-    "target": "ES2022",
-    "esModuleInterop": true,
-    "moduleResolution": "bundler",
-    "module": "ES2022",
-    "resolveJsonModule": true,
-    "rootDir": "./src",
-    "paths": {
-      "@/*": [
-        "./src/*"
-      ]
-    },
-    "types": [
-      "vite/client",
-    ],
-    "strict": true,
-  },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.js",
-    "src/**/*.json",
-  ],
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.app.json" }
+  ]
 }
