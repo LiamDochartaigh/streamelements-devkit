@@ -28,3 +28,10 @@ jobs:
       - run: pnpm build-only
       # After the build, which generates the widget list the types need.
       - run: pnpm type-check
+      - run: pnpm test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editor
+          path: editor.png
+          if-no-files-found: ignore
