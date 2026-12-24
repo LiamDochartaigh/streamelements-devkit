@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
-import Widget from '@/views/CustomWidgetEditor.vue'
+import Widget from '@/views/EditorView.vue'
 import WidgetPreview from '@/views/CustomWidget.vue'
 import { widgets } from '@/widget-registry'
 

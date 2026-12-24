@@ -50,3 +50,6 @@ export function readMessage(html: string): { text: string; emotes: MessageEmote[
     read(new DOMParser().parseFromString(cleanHtml(html), 'text/html').body);
     return { text, emotes };
 }
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+export const escapeHtml = (text: string) => text.replace(/[&<>"]/g, character => ESCAPES[character]);

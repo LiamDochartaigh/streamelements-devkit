@@ -1,6 +1,13 @@
-# Streamelements Devkit
+# StreamElements Devkit
 
-Development kit to build streamelements widgets locally, benefiting from HMR and IDE support.
+Build StreamElements widgets on your own computer, in your own editor, with instant updates and TypeScript.
+
+![The editor, with a widget's fields on the left, a chat widget in the middle and test tools on the right](docs/images/editor.png)
+
+- **Preview** your widget at its real size, and change its fields as a streamer would.
+- **Test** it with chat messages, follows, subs, gifts, cheers, tips, raids and channel points.
+- **Check goals and labels** by editing the session data, or let test events change it.
+- **Use it in OBS** while you work on it, with Copy OBS URL.
 
 ## Getting Started
 
@@ -23,12 +30,16 @@ npm run dev
 pnpm dev
 ```
 
+Then open the address it prints and pick a widget.
+
 ## Development
 1. Create a new folder under src/widgets with your widgets name.
 2. Create 4 seperate files `custom.css`, `custom.html`, (`custom.js` or `custom.ts`) and `custom.json`. Those 4 files represent the custom code that's used in a Streamelements widget.
 3. Each folder within the `src/widgets` directory represent a widget that can be previewed and tested.
 
 Restart the dev server after adding a widget folder.
+
+The OBS URL only works while the dev server runs.
 
 The editor's test events change the session data too, so goals and "latest" labels move as they would on stream. Widgets open in several places, such as the editor and OBS, share `SE_API.store` changes and button presses.
 
