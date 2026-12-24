@@ -23,7 +23,9 @@ export type WidgetEvents =
     {
         listener: 'follower-latest';
         event: {
+            /** Login name on Twitch events, always lowercase. Tips keep what was typed. */
             name: string;
+            displayName?: string;
             activityId: string;
             _id: string;
             sessionTop: boolean;
@@ -33,7 +35,10 @@ export type WidgetEvents =
     } | {
         listener: 'subscriber-latest'
         event: {
+            /** Login name on Twitch events, always lowercase. Tips keep what was typed. */
             name: string;
+            displayName?: string;
+            /** Months in total, or how many subs were gifted when bulkGifted is set. */
             amount: number;
             gifted?: boolean;
             tier?: '1000' | '2000' | '3000' | 'prime';
@@ -52,7 +57,9 @@ export type WidgetEvents =
     } | {
         listener: 'tip-latest';
         event: {
+            /** Login name on Twitch events, always lowercase. Tips keep what was typed. */
             name: string;
+            displayName?: string;
             amount: number;
             message?: string;
             activityId: string;
@@ -64,7 +71,9 @@ export type WidgetEvents =
     } | {
         listener: 'cheer-latest';
         event: {
+            /** Login name on Twitch events, always lowercase. Tips keep what was typed. */
             name: string;
+            displayName?: string;
             amount: number;
             message?: string;
             activityId: string;
@@ -77,7 +86,10 @@ export type WidgetEvents =
         listener: 'raid-latest';
         event: {
             amount: number;
+            /** Login name, always lowercase. */
             name: string;
+            displayName?: string;
+            activityId?: string;
             originalEventName: 'raid-latest';
             sessionTop: boolean;
             type: 'raid';
@@ -127,7 +139,7 @@ export type WidgetEvents =
                     turbo?: string;
                     "msg-id"?: 'highlighted-message';
                     "custom-reward-id"?: string;
-                    [key: string]: string
+                    [key: string]: string | undefined;
                 };
                 text: string;
                 time: number;
@@ -663,9 +675,8 @@ type MessageConfig = {
     };
     'store_get': {
         data: { key: string };
-        response: Promise<{
-            value: any;
-        }>;
+        /** A stored object comes back as it is. Anything else, or nothing, is in `value`. */
+        response: Promise<any>;
     };
     'store_set': {
         data: { key: string; value: any };
@@ -675,11 +686,11 @@ type MessageConfig = {
         }>;
     };
     'set_field': {
-        data: { key: string; value: any; reload: boolean };
+        data: { key: string; value: any; reload?: boolean };
         response: Promise<any>;
     };
     'sanitize': {
-        data: { message: string };
+        data: { message: string | { message: string } };
         response: Promise<{
             result: {
                 message: string;
@@ -700,11 +711,11 @@ type MessageConfig = {
     };
     'resume_queue': {
         data: {};
-        response: never;
+        response: Promise<void>;
     };
 };
 
-namespace SE_GLOBAL {
+declare namespace SE_GLOBAL {
     interface SE_API {
         responses: {
             [key: string]: { resolve: (value: any) => void, reject: (reason?: any) => void }
@@ -718,13 +729,10 @@ namespace SE_GLOBAL {
             set: (key: string, value: any) => MessageConfig['store_set']['response'];
         },
         resumeQueue: () => MessageConfig['resume_queue']['response'];
-        sanitize: (message: string) => MessageConfig['sanitize']['response'];
+        sanitize: (message: string | { message: string }) => MessageConfig['sanitize']['response'];
         cheerFilter: (message: string) => MessageConfig['cheer_filter']['response'];
-        setField: <Key extends keyof CustomFields>(key: Key, value: CustomFields[Key], reload: boolean = false) => MessageConfig['set_field']['response'];
+        setField: <Key extends keyof CustomFields>(key: Key, value: CustomFields[Key], reload?: boolean) => MessageConfig['set_field']['response'];
         getOverlayStatus: () => MessageConfig['overlay_status']['response'];
     }
 }
 
-namespace SE_Secure_API {
-
-};

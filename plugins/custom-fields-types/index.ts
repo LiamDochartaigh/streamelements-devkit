@@ -94,7 +94,7 @@ async function writeConfigFile(modulePath: string) {
   await fs.writeFile(tsconfigFile, JSON.stringify(tsconfigContent, null, 2), 'utf-8');
 }
 
-function parseFieldTypes(customFields: string) {
+export function parseFieldTypes(customFields: string) {
   const parsed = JSON.parse(customFields);
 
   const parsedTypes: string[] = [];
@@ -114,10 +114,12 @@ function parseFieldTypes(customFields: string) {
       || parsed[key].type === 'colorpicker'
       || parsed[key].type === 'googleFont'
       || parsed[key].type === 'image-input'
-      || parsed[key].type === 'audio-input'
+      || parsed[key].type === 'sound-input'
       || parsed[key].type === 'video-input') {
-      parsedTypes.push(`const ${key}: string;`);
-      parsedProps.push(`${key}: string;`);
+      // With multiple files allowed, StreamElements gives a list of addresses.
+      const type = parsed[key].multiple ? 'string[]' : 'string';
+      parsedTypes.push(`const ${key}: ${type};`);
+      parsedProps.push(`${key}: ${type};`);
     }
     else if (parsed[key].type === 'checkbox') {
       parsedTypes.push(`const ${key}: boolean;`);
@@ -126,6 +128,11 @@ function parseFieldTypes(customFields: string) {
     else if (parsed[key].type === 'slider' || parsed[key].type === 'number') {
       parsedTypes.push(`const ${key}: number;`);
       parsedProps.push(`${key}: number;`);
+    }
+    else if (parsed[key].type === 'hidden') {
+      const type = ['string', 'number', 'boolean'].includes(typeof parsed[key].value) ? typeof parsed[key].value : 'any';
+      parsedTypes.push(`const ${key}: ${type};`);
+      parsedProps.push(`${key}: ${type};`);
     }
     else if (parsed[key].type === 'button') {
       parsedButtons.push(parsed[key].value);

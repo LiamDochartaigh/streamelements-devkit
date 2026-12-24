@@ -17,7 +17,9 @@ export default function widgetRegistry(options: WidgetRegistryOptions = {
   return {
     name: 'widget-registry',
 
-    async buildStart() {
+    buildStart: {
+      sequential: true,
+      async handler() {
       try {
         const modulesFolderPath = path.resolve(modulesDir);
         const moduleFolders = await fs.readdir(modulesFolderPath, { withFileTypes: true });
@@ -85,6 +87,7 @@ ${stringifyWidgets}
         console.log(`Module registry generated at ${outputFile} with ${modules.length} modules`);
       } catch (error) {
         console.error('Error generating module registry:', error);
+      }
       }
     }
   };
