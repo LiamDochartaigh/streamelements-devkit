@@ -34,3 +34,5 @@ CLAUDE.md
 *.njsproj
 *.sln
 *.sw?
+
+/screenshots
