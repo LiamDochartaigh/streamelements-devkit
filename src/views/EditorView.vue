@@ -53,7 +53,7 @@
 <script setup lang="ts">
 import { ArrowLeft, Copy, PanelLeft, PanelRight, Pause, Play, RotateCw } from '@lucide/vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
-import { onUnmounted, ref, watch } from 'vue';
+import { onUnmounted, ref, watch, type Component } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import ChatTools from '@/components/editor/ChatTools.vue';
 import EventTools from '@/components/editor/EventTools.vue';
@@ -69,7 +69,7 @@ import { useDevKitCache } from '@/utils/cache';
 import { freshSession } from '@/utils/session';
 import { widgets } from '@/widget-registry';
 
-const TABS = [
+const TABS: { value: string; label: string; tools: Component }[] = [
     { value: 'chat', label: 'Chat', tools: ChatTools },
     { value: 'events', label: 'Events', tools: EventTools },
     { value: 'points', label: 'Points', tools: PointTools },
