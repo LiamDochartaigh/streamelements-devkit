@@ -42,3 +42,6 @@ export function emotesIn(text: string, renderedText: string): MessageEmote[] {
         return [{ type: 'twitch', name, id, gif: false, urls, start, end: from - 1 }];
     });
 }
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+export const escapeHtml = (text: string) => text.replace(/[&<>"]/g, character => ESCAPES[character]);

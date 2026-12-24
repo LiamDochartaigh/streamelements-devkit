@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: oklch(0.955 0.002 260);
+  --panel: oklch(1 0 0);
+  --raised: oklch(0.967 0.002 260);
+  --line: oklch(0.9 0.004 260);
+  --ink: oklch(0.24 0.008 260);
+  --muted: oklch(0.51 0.012 260);
+  --accent: oklch(0.52 0.17 257);
+  --accent-ink: oklch(1 0 0);
+}
+
+.dark {
+  --canvas: oklch(0.17 0.005 260);
+  --panel: oklch(0.215 0.006 260);
+  --raised: oklch(0.27 0.007 260);
+  --line: oklch(0.33 0.008 260);
+  --ink: oklch(0.94 0.003 260);
+  --muted: oklch(0.71 0.01 260);
+  --accent: oklch(0.72 0.13 250);
+  --accent-ink: oklch(0.17 0.02 260);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+/* On the kit's own pages only. The preview page is used in OBS, where anything painted behind a widget would show on stream. */
+.app-surface {
+  color-scheme: light;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dark .app-surface,
+.dark.app-surface {
+  color-scheme: dark;
+}
+
+/* Browsers paint a frame white when its page and the page around it disagree on light or dark. */
+.widget-iframe {
+  color-scheme: light;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="tab"],
+  select {
+    cursor: pointer;
+  }
+
+  .app-surface :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+@layer components {
+  .control {
+    width: 100%;
+    min-width: 0;
+    height: 2rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    background: var(--panel);
+    color: var(--ink);
+  }
+
+  .control::placeholder {
+    color: var(--muted);
+  }
+
+  .popover {
+    z-index: 50;
+    width: 18rem;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--panel);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  }
+}

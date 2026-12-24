@@ -32,6 +32,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: editor
-          path: editor.png
+          name: screenshots
+          path: screenshots
           if-no-files-found: ignore
