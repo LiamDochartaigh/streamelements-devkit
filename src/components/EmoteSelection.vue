@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import emotes from '@/assets/emotes.json'
-import { Emote } from '@/types/widget-types';
+import type { Emote } from '@/types/widget-types';
 
 const typedEmotes: { [key: string]: Emote } = emotes;
 
