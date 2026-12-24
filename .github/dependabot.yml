@@ -1,37 +1,46 @@
 version: 2
 updates:
-  # Covers pnpm too: it reads and updates pnpm-lock.yaml.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
-    # Gives a broken or hijacked release time to be noticed. Security updates do not wait.
     cooldown:
       default-days: 7
+      semver-patch-days: 7
+      semver-minor-days: 7
       semver-major-days: 30
     groups:
-      # Production is what the kit itself runs on, development is what builds and tests it.
       production:
         applies-to: version-updates
         dependency-type: "production"
+        update-types: ["minor", "patch"]
       development:
         applies-to: version-updates
         dependency-type: "development"
-      # Dependabot always keeps security fixes apart from the weekly updates.
-      production-security:
+        update-types: ["minor", "patch"]
+      major-updates:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["major"]
+      security:
         applies-to: security-updates
-        dependency-type: "production"
-      development-security:
-        applies-to: security-updates
-        dependency-type: "development"
+        patterns: ["*"]
     ignore:
-      # vue-tsc does not work with TypeScript 7 yet, and would hold back the development group.
+      # vue-tsc does not support TypeScript 7 yet, so the type check fails
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
-      # Matches the Node.js version in ci.yml.
+      # Matches the Node version in ci.yml
       - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # The kit loads jQuery 3 for widgets, as in WidgetPreview.vue
+      - dependency-name: "jquery"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/jquery"
+        update-types: ["version-update:semver-major"]
+      # Version 4 is an empty placeholder, which would leave widgets using anime.js 3 without types
+      - dependency-name: "@types/animejs"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
