@@ -10,6 +10,9 @@ export interface DevKitCache {
         height: number;
     };
     sidebarstate: boolean;
+    toolsOpen: boolean;
+    theme: 'system' | 'light' | 'dark';
+    fitPreview: boolean;
     displayName: string;
     userId: string;
     sendMsgAsBroadcaster: boolean;

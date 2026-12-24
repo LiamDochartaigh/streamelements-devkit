@@ -1,27 +1,22 @@
 <template>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <RouterView />
+  <!-- A page of its own for each widget, so nothing from the last one is left behind. -->
+  <RouterView :key="$route.fullPath" />
 </template>
 
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { onMounted, onUnmounted, watch } from 'vue';
+import { RouterView } from 'vue-router';
+import { useDevKitCache } from '@/utils/cache';
+
+const cache = useDevKitCache();
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme() {
+  const { theme } = cache.value;
+  document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && systemDark.matches));
+}
+
+watch(() => cache.value.theme, applyTheme, { immediate: true });
+onMounted(() => systemDark.addEventListener('change', applyTheme));
+onUnmounted(() => systemDark.removeEventListener('change', applyTheme));
 </script>
-
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Courier+New&display=swap');
-
-html,
-body {
-  height: 100%;
-  position: relative;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 16px;
-  margin: 0;
-}
-
-#app {
-  height: 100%;
-}
-</style>
