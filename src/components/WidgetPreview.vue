@@ -13,7 +13,7 @@ import { io } from "socket.io-client";
 import { useRoute } from "vue-router";
 import type { WidgetEvents } from "@/se-types";
 import { ButtonClicked, GenerateKVStoreEvent, GenerateRandomEvent, GenerateRandomMessage } from "@/utils/events";
-import { answerRequest, type ApiRequest } from "@/utils/seApi";
+import { answerRequest, saveToStore, type ApiRequest } from "@/utils/seApi";
 import { applyToSession } from "@/utils/session";
 import { applyFields } from "@/utils/template";
 import { SOCKET_PATH } from "@/utils/socketPath";
@@ -205,7 +205,11 @@ onMounted(() => {
     if (props.simulate) SimulateChat();
 
     window.addEventListener('message', MessageHandler);
-    socket.on('kvstore:update', ({ key, value }) => SendEvents([GenerateKVStoreEvent(`customWidget.${key}`, value)]));
+    socket.on('kvstore:update', ({ key, value }) => {
+        // OBS has storage of its own, so what another page stored has to be saved here too.
+        saveToStore(localStorage, key, value);
+        SendEvents([GenerateKVStoreEvent(`customWidget.${key}`, value)]);
+    });
     socket.on('btnClick', (event: WidgetEvents) => SendEvents([event]));
     socket.on('connect_error', err => console.error('The devkit socket could not connect', err));
     socket.connect();

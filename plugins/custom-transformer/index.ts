@@ -1,4 +1,4 @@
-import { type Plugin, transformWithOxc } from 'vite';
+import { parseAst, type Plugin, transformWithOxc } from 'vite';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -30,11 +30,24 @@ export default function customTransformer(options = {
     }
 }
 
+// A widget is a plain script, where export and import are errors. Exports are only there so tests can use the code.
+function removeExports(js: string) {
+    let script = js;
+    // From the end, so the positions of the ones before stay right.
+    for (const node of (parseAst(js).body as any[]).reverse()) {
+        if (node.type === 'ImportDeclaration' || node.source) {
+            throw new Error('A widget is a single file, so it cannot import or re-export anything');
+        }
+        const cut = (from: number, to: number, instead = '') => { script = script.slice(0, from) + instead + script.slice(to); };
+        if (node.type === 'ExportNamedDeclaration') cut(node.start, node.declaration ? node.declaration.start : node.end);
+        if (node.type === 'ExportDefaultDeclaration') cut(node.start, node.declaration.start, node.declaration.id ? '' : 'void ');
+    }
+    return script.trimEnd();
+}
+
 export async function compileWidget(code: string, file: string) {
     const { code: js } = await transformWithOxc(code, file, { target: 'esnext', sourcemap: false });
-    // The export only made TypeScript treat the file as a module, and means nothing in a widget.
-    const script = js.replace(/^export \{\s*\};?\s*$/gm, '').trimEnd();
-    return `(() => {\n${script}\n})();\n`;
+    return `(() => {\n${removeExports(js)}\n})();\n`;
 }
 
 async function transform(modulesDir: string, file: string) {

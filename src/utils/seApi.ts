@@ -16,7 +16,13 @@ export interface ApiHost {
 }
 
 const STORE_PREFIX = 'se-store:';
-const CHEERMOTES = /(^|\s)[a-z]+[1-9]\d*(?=\s|$)/gi;
+// Twitch's own. A channel's custom ones are not known here.
+const CHEERS = ['4head', 'anon', 'bday', 'bitboss', 'charity', 'cheer', 'cheerwhal', 'corgo', 'dansgame', 'doodlecheer', 'elegiggle', 'failfish', 'frankerz',
+    'goal', 'heyguys', 'holidaycheer', 'kappa', 'kreygasm', 'mrdestructoid', 'muxy', 'notlikethis', 'party', 'pjsalt', 'pride', 'ripcheer', 'seemsgood',
+    'shamrock', 'showlove', 'streamlabs', 'swiftrage', 'trihard', 'uni', 'vohiyo'];
+const CHEERMOTES = new RegExp(`(^|\\s)(${CHEERS.join('|')})[1-9]\\d*(?=\\s|$)`, 'gi');
+
+export const saveToStore = (storage: ApiHost['storage'], key: string, value: unknown) => storage.setItem(STORE_PREFIX + key, JSON.stringify(value ?? null));
 
 function readStore(storage: ApiHost['storage'], key: string) {
     const saved = storage.getItem(STORE_PREFIX + key);
@@ -33,7 +39,7 @@ export function answerRequest(data: ApiRequest, host: ApiHost): { handled: boole
         case 'store_get':
             return { handled: true, result: readStore(host.storage, key) };
         case 'store_set':
-            host.storage.setItem(STORE_PREFIX + key, JSON.stringify(data.value ?? null));
+            saveToStore(host.storage, key, data.value);
             host.onStoreSet(key, data.value ?? null);
             return { handled: true, result: { key, message: 'successfully updated key' } };
         case 'counter_get':

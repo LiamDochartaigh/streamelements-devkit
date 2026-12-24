@@ -398,6 +398,7 @@
                                 amount: item.cost,
                                 redemption: item.name,
                                 name: displayName,
+                                userId: devKitCache.userId,
                             })])">
                                 <div>
                                     <div>{{ item.name }}</div>
@@ -583,7 +584,7 @@ import type { WidgetEvents } from "@/se-types";
 import {
     GenerateBanEvent, GenerateChannelPointRedeem, GenerateDeleteMessageEvent, GenerateEvent, GenerateMessageEvent, GenerateRandomEvent, GenerateRandomMessage,
 } from "@/utils/events";
-import { toPlainText } from "@/utils/messageText";
+import { readMessage } from "@/utils/messageText";
 import { freshSession } from "@/utils/session";
 import { fieldGroups, groupOf } from "@/utils/fields";
 import { nanoid } from "nanoid";
@@ -693,7 +694,7 @@ function TriggerRandomMessage() {
 
 function SendMessage(highlighted = false) {
     const renderedText = textContent.value?.innerHTML ?? '';
-    const text = toPlainText(renderedText);
+    const { text } = readMessage(renderedText);
     if (!text) return;
     const badgesArr: Badge[] = [];
     if (devKitCache.value.firstBadge && devKitCache.value.firstBadge.type !== 'no-badge-selected') { badgesArr.push(devKitCache.value.firstBadge); }
@@ -704,15 +705,15 @@ function SendMessage(highlighted = false) {
             amount: messageRedeem.value.amount,
             redemption: messageRedeem.value.redemption,
             name: displayName.value,
+            userId: devKitCache.value.userId,
             message: text,
         })]);
     }
 
     SendEvents([GenerateMessageEvent({
-        text,
         renderedText,
         name: displayName.value,
-        channel: devKitCache.value.sendMsgAsBroadcaster ? displayName.value?.toLowerCase() : 'test_channel',
+        asBroadcaster: devKitCache.value.sendMsgAsBroadcaster,
         badges: badgesArr,
         tags: {
             ...(devKitCache.value.sendMsgAsModerator ? { mod: '1' } : {}),
