@@ -11,7 +11,8 @@ const props = defineProps({
 
 const fieldType = computed(() => {
     if (props.type !== undefined) {
-        return customFieldTypes[props.type];
+        // As in StreamElements, a type it does not know is a text field.
+        return customFieldTypes[props.type] ?? customFieldTypes.text;
     }
 });
 

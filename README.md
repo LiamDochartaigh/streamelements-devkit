@@ -28,6 +28,15 @@ pnpm dev
 2. Create 4 seperate files `custom.css`, `custom.html`, (`custom.js` or `custom.ts`) and `custom.json`. Those 4 files represent the custom code that's used in a Streamelements widget.
 3. Each folder within the `src/widgets` directory represent a widget that can be previewed and tested.
 
+Restart the dev server after adding a widget folder.
+
+The editor's test events change the session data too, so goals and "latest" labels move as they would on stream. Widgets open in several places, such as the editor and OBS, share `SE_API.store` changes and button presses.
+
+## Tests
+```bash
+pnpm test
+```
+
 ## Using Typescript
 If you want type safety, create a `custom.ts` file instead of `custom.js` in the widget folder. Whenever you run `pnpm dev` or save changes to those `custom.ts` files, a transpiled javascript file is generated in the widget folder (which can later be used in Streamelements).
 
