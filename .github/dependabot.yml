@@ -13,23 +13,13 @@ updates:
       semver-major-days: 30
     groups:
       # Production is what the kit itself runs on, development is what builds and tests it.
-      # Major updates are apart, so one that breaks something does not hold up the small ones.
-      production-minor:
+      production:
         applies-to: version-updates
         dependency-type: "production"
-        update-types: ["minor", "patch"]
-      production-major:
-        applies-to: version-updates
-        dependency-type: "production"
-        update-types: ["major"]
-      development-minor:
+      development:
         applies-to: version-updates
         dependency-type: "development"
-        update-types: ["minor", "patch"]
-      development-major:
-        applies-to: version-updates
-        dependency-type: "development"
-        update-types: ["major"]
+      # Dependabot always keeps security fixes apart from the weekly updates.
       production-security:
         applies-to: security-updates
         dependency-type: "production"
@@ -37,7 +27,7 @@ updates:
         applies-to: security-updates
         dependency-type: "development"
     ignore:
-      # vue-tsc does not work with TypeScript 7 yet, and would hold back the major development group.
+      # vue-tsc does not work with TypeScript 7 yet, and would hold back the development group.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       # Matches the Node.js version in ci.yml.
