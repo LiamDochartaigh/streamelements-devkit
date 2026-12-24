@@ -27,6 +27,21 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
+    ignore:
+      # vue-tsc does not support TypeScript 7 yet, so the type check fails
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Matches the Node version in ci.yml
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # The kit loads jQuery 3 for widgets, as in WidgetPreview.vue
+      - dependency-name: "jquery"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/jquery"
+        update-types: ["version-update:semver-major"]
+      # Version 4 is an empty placeholder, which would leave widgets using anime.js 3 without types
+      - dependency-name: "@types/animejs"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
